@@ -1,0 +1,54 @@
+<resources>
+    <string name="app_name">StoryLiberty</string>
+
+    <!-- Onboarding -->
+    <string name="onboarding_title">Stories that listen to you</string>
+    <string name="onboarding_body">StoryLiberty is an accessibility-first interactive storybook. While you read, the front camera gently senses your pulse, breathing and expressions (on-device, with your permission) so the story can slow down, offer a breathing pause, or brighten its path to match how you feel.</string>
+    <string name="onboarding_api_key_hint">SmartSpectra API key (free at physiology.presagetech.com)</string>
+    <string name="onboarding_continue">Continue</string>
+    <string name="onboarding_skip">Skip for now</string>
+
+    <!-- Library -->
+    <string name="library_title">Story Library</string>
+    <string name="library_subtitle">Choose a story. Your vitals shape how it unfolds.</string>
+
+    <!-- Reader -->
+    <string name="reader_vitals_title">Your signals</string>
+    <string name="reader_start_sensing">Start sensing</string>
+    <string name="reader_stop_sensing">Stop sensing</string>
+    <string name="reader_pulse">Pulse</string>
+    <string name="reader_breathing">Breathing</string>
+    <string name="reader_hrv">HRV</string>
+    <string name="reader_eda">EDA</string>
+    <string name="reader_expression">Expression</string>
+    <string name="reader_bpm">bpm</string>
+    <string name="reader_ms">ms</string>
+    <string name="reader_breath_pause_title">Take a breath</string>
+    <string name="reader_breath_pause_body">Your pulse is elevated. Let\'s pause the story for a slow breath together.</string>
+    <string name="reader_breath_pause_button">Breathe with me</string>
+    <string name="reader_camera_permission">StoryLiberty needs camera access to sense your signals. You can keep reading without it.</string>
+    <string name="reader_camera_allow">Allow camera</string>
+    <string name="reader_camera_deny">Read without sensing</string>
+    <string name="reader_no_key">Add your SmartSpectra API key in Settings to enable sensing.</string>
+    <string name="reader_the_end">The End</string>
+    <string name="reader_restart">Read again</string>
+    <string name="reader_back_to_library">Back to library</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_api_key">SmartSpectra API key</string>
+    <string name="settings_api_key_hint">Paste your key from physiology.presagetech.com</string>
+    <string name="settings_save">Save</string>
+    <string name="settings_saved">Saved</string>
+    <string name="settings_accessibility">Accessibility</string>
+    <string name="settings_large_text">Large text</string>
+    <string name="settings_large_text_desc">Increase story text size</string>
+    <string name="settings_high_contrast">High contrast</string>
+    <string name="settings_high_contrast_desc">Stronger text and background contrast</string>
+    <string name="settings_read_aloud">Read aloud</string>
+    <string name="settings_read_aloud_desc">Speak story text using text-to-speech</string>
+    <string name="settings_reduced_motion">Reduced motion</string>
+    <string name="settings_reduced_motion_desc">Minimise animations and transitions</string>
+    <string name="settings_adaptive">Adaptive storytelling</string>
+    <string name="settings_adaptive_desc">Let your vitals shape pacing and breathing pauses</string>
+</resources>

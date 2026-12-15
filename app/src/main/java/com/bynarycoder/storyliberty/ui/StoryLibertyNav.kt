@@ -1,0 +1,74 @@
+package com.bynarycoder.storyliberty.ui
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.navigation.NavType
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
+import com.bynarycoder.storyliberty.data.SettingsRepository
+import com.bynarycoder.storyliberty.ui.library.LibraryScreen
+import com.bynarycoder.storyliberty.ui.onboarding.OnboardingScreen
+import com.bynarycoder.storyliberty.ui.reader.ReaderScreen
+import com.bynarycoder.storyliberty.ui.settings.SettingsScreen
+import com.bynarycoder.storyliberty.vitals.VitalsManager
+
+object Routes {
+    const val ONBOARDING = "onboarding"
+    const val LIBRARY = "library"
+    const val READER = "reader/{storyId}"
+    const val SETTINGS = "settings"
+
+    fun reader(storyId: String) = "reader/$storyId"
+}
+
+@Composable
+fun StoryLibertyNav(
+    settings: SettingsRepository,
+    vitalsManager: VitalsManager,
+) {
+    val navController = rememberNavController()
+    val onboardingDone by settings.onboardingDone.collectAsState(initial = false)
+    val startDestination = if (onboardingDone) Routes.LIBRARY else Routes.ONBOARDING
+
+    NavHost(navController = navController, startDestination = startDestination) {
+        composable(Routes.ONBOARDING) {
+            OnboardingScreen(
+                settings = settings,
+                onFinished = {
+                    navController.navigate(Routes.LIBRARY) {
+                        popUpTo(Routes.ONBOARDING) { inclusive = true }
+                    }
+                },
+            )
+        }
+        composable(Routes.LIBRARY) {
+            LibraryScreen(
+                settings = settings,
+                onOpenStory = { storyId ->
+                    navController.navigate(Routes.reader(storyId))
+                },
+                onOpenSettings = { navController.navigate(Routes.SETTINGS) },
+            )
+        }
+        composable(
+            route = Routes.READER,
+            arguments = listOf(navArgument("storyId") { type = NavType.StringType }),
+        ) { backStackEntry ->
+            ReaderScreen(
+                storyId = backStackEntry.arguments?.getString("storyId").orEmpty(),
+                settings = settings,
+                vitalsManager = vitalsManager,
+                onExit = { navController.popBackStack() },
+            )
+        }
+        composable(Routes.SETTINGS) {
+            SettingsScreen(
+                settings = settings,
+                onBack = { navController.popBackStack() },
+            )
+        }
+    }
+}

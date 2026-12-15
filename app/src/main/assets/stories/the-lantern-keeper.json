@@ -1,0 +1,101 @@
+{
+  "id": "the-lantern-keeper.json",
+  "title": "The Lantern Keeper",
+  "author": "StoryLiberty",
+  "description": "On a hill above a sleeping town, an old keeper tends the last lantern. Tonight, the light must choose a path — and so must you.",
+  "coverColor": "#6D5DF6",
+  "startNode": "start",
+  "nodes": [
+    {
+      "id": "start",
+      "text": "The wind carries the smell of pine and distant rain. Below the hill, the town of Emberfall sleeps in darkness — every window dark, every street quiet. In your hand, a single lantern. Its flame flickers, uncertain, as if it too is deciding something.",
+      "mood": "calm",
+      "choices": [
+        { "text": "Walk down toward the town", "next": "downhill" },
+        { "text": "Climb higher, to the old watchtower", "next": "tower" }
+      ]
+    },
+    {
+      "id": "downhill",
+      "text": "The path down is soft with fallen needles. With each step, the lantern steadies, and the darkness seems to lean in — not threatening, just curious. Somewhere below, a dog barks once, then thinks better of it.",
+      "mood": "calm",
+      "choices": [
+        { "text": "Follow the sound of the creek", "next": "creek" },
+        { "text": "Head for the town square", "next": "square" }
+      ]
+    },
+    {
+      "id": "tower",
+      "text": "The watchtower stairs groan under your feet. At the top, the whole valley spreads out like a held breath. The lantern's light reaches further here — and for the first time tonight, you see why the old keeper climbed every evening.",
+      "mood": "tense",
+      "choices": [
+        { "text": "Raise the lantern high", "next": "raise" },
+        { "text": "Sit and watch the valley", "next": "watch" }
+      ]
+    },
+    {
+      "id": "creek",
+      "text": "The creek sings over smooth stones, and the lantern's reflection trembles in the water like a small, brave star. You kneel. The cold is kind. For a moment, everything is simple: water, light, and the sound of your own breathing.",
+      "mood": "calm",
+      "choices": [
+        { "text": "Rest here a while", "next": "rest" },
+        { "text": "Continue to the square", "next": "square" }
+      ]
+    },
+    {
+      "id": "square",
+      "text": "The square is empty except for the old fountain, dry as a held note. But the lantern's glow finds the carved stone at its centre — a door you have never noticed, no taller than a child, warm to the touch.",
+      "mood": "tense",
+      "choices": [
+        { "text": "Open the small door", "next": "door" },
+        { "text": "Circle the fountain first", "next": "circle" }
+      ]
+    },
+    {
+      "id": "raise",
+      "text": "You raise the lantern. The flame leans toward the valley as if answering a call. Far below, one window lights. Then another. The town is waking — not with noise, but with the quiet astonishment of people who have remembered the light.",
+      "mood": "calm",
+      "choices": [
+        { "text": "Carry the light down to them", "next": "downhill" }
+      ]
+    },
+    {
+      "id": "watch",
+      "text": "You sit. The valley breathes beneath you — fields, roofs, the dark ribbon of the creek. The lantern rests beside you, patient. Some nights, keeping the light means simply staying with it.",
+      "mood": "calm",
+      "choices": [
+        { "text": "Stand and begin the descent", "next": "downhill" }
+      ]
+    },
+    {
+      "id": "rest",
+      "text": "You rest. The creek keeps its song. Your shoulders lower. The lantern warms your hands. There is nowhere else you need to be, and the night, for once, is not in a hurry.",
+      "mood": "calm",
+      "choices": [
+        { "text": "Rise and walk on", "next": "square" }
+      ]
+    },
+    {
+      "id": "door",
+      "text": "The door opens onto a room no bigger than a cupboard, and inside it, a hundred tiny lanterns — each one lit, each one waiting. The old keeper's life's work, hidden in plain sight. You understand now: the light was never one lantern. It was always all of them.",
+      "mood": "calm",
+      "choices": [
+        { "text": "Take one lantern for the town", "next": "ending_light" }
+      ]
+    },
+    {
+      "id": "circle",
+      "text": "Circling the fountain, you find the carving repeats — a keeper, a hill, a flame — and beneath it, words worn smooth by a century of thumbs: 'The light is kept by whoever shows up.'",
+      "mood": "tense",
+      "choices": [
+        { "text": "Open the small door", "next": "door" }
+      ]
+    },
+    {
+      "id": "ending_light",
+      "text": "You carry the lantern down into Emberfall, and window by window, the town remembers its light. The old keeper's hill stands dark behind you now — but that is alright. The light was never the hill's. It was yours, and theirs, and everyone's who shows up. The End.",
+      "mood": "calm",
+      "choices": []
+    }
+  ]
+}
