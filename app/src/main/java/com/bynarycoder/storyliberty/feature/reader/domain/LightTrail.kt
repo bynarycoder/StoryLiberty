@@ -13,7 +13,7 @@ data class LightTrail(
 fun lightTrailFor(expression: String?): LightTrail? = when (lanternAppearance(expression, true)) {
     LanternAppearance.HAPPY, LanternAppearance.SURPRISE -> LightTrail(
         "The scattered stars",
-        "The lantern throws a spray of sparks across your path. One becomes a tiny paper bird; another lands beside a locked music box.",
+        "The lantern sends little sparks into the air. One becomes a paper bird. Another lands beside a small music box.",
         "Follow the paper bird", "It leads you to a rooftop where a forgotten bell rings once. Across Emberfall, a window answers with a warm square of light.",
         "Open the music box", "Inside is a tune with one missing note. You hum it, and the lantern catches the sound like a firefly."
     )
@@ -25,13 +25,13 @@ fun lightTrailFor(expression: String?): LightTrail? = when (lanternAppearance(ex
     )
     LanternAppearance.SAD, LanternAppearance.FEAR -> LightTrail(
         "The quiet garden",
-        "The light settles on a gate in the wall. Beyond it grows a garden of silver leaves, each holding one bright drop of rain.",
+        "The lantern lights up a gate in the wall. Behind it is a garden of silver leaves covered in drops of rain.",
         "Listen at the gate", "A cricket answers from the other side. Its song is so small that the whole garden seems to lean closer to hear it.",
         "Gather a silver leaf", "The leaf leaves a shining mark on your palm. When you look back, the gate is gone, but the mark remains."
     )
     LanternAppearance.ANGRY, LanternAppearance.DISGUST, LanternAppearance.CONTEMPT -> LightTrail(
         "The red thread",
-        "A ribbon of coloured light slips between the stones. It catches on a loose brick and tugs twice, as though inviting you to investigate.",
+        "A ribbon of coloured light slips between the stones. It catches on a loose brick and gives two little tugs.",
         "Lift the loose brick", "Beneath it rests a small key wrapped in red thread. You turn it once in your hand and tuck it safely into your pocket.",
         "Follow the thread", "It winds around an empty bench and ends at a painted sign: This place is saved for the next keeper."
     )

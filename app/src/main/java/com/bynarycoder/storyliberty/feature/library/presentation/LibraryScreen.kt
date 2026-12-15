@@ -1,5 +1,6 @@
 package com.bynarycoder.storyliberty.feature.library.presentation
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -11,6 +12,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
@@ -31,6 +33,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -50,6 +53,9 @@ fun LibraryScreen(stories: StoryRepository, onOpenStory: (String) -> Unit, onOpe
     }) { padding ->
         Column(Modifier.fillMaxSize().padding(padding).padding(horizontal = 24.dp)) {
             Spacer(Modifier.height(16.dp))
+            Image(painter = painterResource(R.drawable.storyliberty_logo),
+                contentDescription = "StoryLiberty logo", modifier = Modifier.size(96.dp))
+            Spacer(Modifier.height(12.dp))
             Text("YOUR READING ROOM", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
             Spacer(Modifier.height(8.dp))
             Text(stringResource(R.string.library_subtitle), style = MaterialTheme.typography.bodyLarge)

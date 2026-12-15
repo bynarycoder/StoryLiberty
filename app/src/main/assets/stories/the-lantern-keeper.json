@@ -2,99 +2,385 @@
   "id": "the-lantern-keeper.json",
   "title": "The Lantern Keeper",
   "author": "StoryLiberty",
-  "description": "On a hill above a sleeping town, an old keeper tends the last lantern. Tonight, the light must choose a path — and so must you.",
-  "coverColor": "#6D5DF6",
+  "description": "The lights have gone out in Emberfall. With a tiny lantern friend beside you, can you find the missing light?",
+  "coverColor": "#D28A23",
   "startNode": "start",
   "nodes": [
     {
       "id": "start",
-      "text": "The wind carries the smell of pine and distant rain. Below the hill, the town of Emberfall sleeps in darkness — every window dark, every street quiet. In your hand, a single lantern. Its flame flickers, uncertain, as if it too is deciding something.",
-      "mood": "calm",
+      "text": "The lights in Emberfall have gone out. All of them. Even the moon looks smaller tonight.\n\nYour grandmother places an old lantern in your hands. ‘The town needs a little light,’ she says. ‘And I think you’re just the person to find it.’\n\nThen something inside the lantern sneezes. A tiny voice says, ‘Sorry. Too much dust.’",
       "choices": [
-        { "text": "Walk down toward the town", "next": "downhill" },
-        { "text": "Climb higher, to the old watchtower", "next": "tower" }
+        {
+          "text": "Open the lantern",
+          "next": "meet_spark"
+        },
+        {
+          "text": "Ask Grandma what is inside",
+          "next": "grandma"
+        }
       ]
     },
     {
-      "id": "downhill",
-      "text": "The path down is soft with fallen needles. With each step, the lantern steadies, and the darkness seems to lean in — not threatening, just curious. Somewhere below, a dog barks once, then thinks better of it.",
-      "mood": "calm",
+      "id": "grandma",
+      "text": "Grandma smiles. ‘That is Pip. He lives in the lantern. He’s brave when he wants to be, and very loud when he’s hungry.’\n\n‘I heard that!’ says the lantern.\n\nShe points toward the dark town. ‘The Heart Light in the old tower has gone out. If it stays dark until morning, the people of Emberfall will forget how to dream.’",
       "choices": [
-        { "text": "Follow the sound of the creek", "next": "creek" },
-        { "text": "Head for the town square", "next": "square" }
+        {
+          "text": "Say hello to Pip",
+          "next": "meet_spark"
+        },
+        {
+          "text": "Ask how to reach the tower",
+          "next": "grandma_road"
+        }
       ]
     },
     {
-      "id": "tower",
-      "text": "The watchtower stairs groan under your feet. At the top, the whole valley spreads out like a held breath. The lantern's light reaches further here — and for the first time tonight, you see why the old keeper climbed every evening.",
-      "mood": "tense",
+      "id": "grandma_road",
+      "text": "‘There are two ways,’ Grandma says. ‘The market is busy even at night. The river path is quiet, but strange things live there.’\n\nPip pops his head out. He is no bigger than your thumb, with glowing hair and a coat made of orange leaves.\n\n‘I vote for whichever way has snacks,’ he says.",
       "choices": [
-        { "text": "Raise the lantern high", "next": "raise" },
-        { "text": "Sit and watch the valley", "next": "watch" }
+        {
+          "text": "Go through the market",
+          "next": "market"
+        },
+        {
+          "text": "Take the river path",
+          "next": "river"
+        }
       ]
     },
     {
-      "id": "creek",
-      "text": "The creek sings over smooth stones, and the lantern's reflection trembles in the water like a small, brave star. You kneel. The cold is kind. For a moment, everything is simple: water, light, and the sound of your own breathing.",
-      "mood": "calm",
+      "id": "meet_spark",
+      "text": "A tiny person climbs out and sits on the handle. His hair glows like a little fire.\n\n‘I’m Pip,’ he says. ‘And before you ask, no, I did not break the town’s light this time.’\n\nFar away, the old tower stands over the dark houses. Something blue flashes in its top window.\n\n‘That’s new,’ Pip whispers.",
       "choices": [
-        { "text": "Rest here a while", "next": "rest" },
-        { "text": "Continue to the square", "next": "square" }
+        {
+          "text": "Head toward the market",
+          "next": "market"
+        },
+        {
+          "text": "Follow the river",
+          "next": "river"
+        },
+        {
+          "text": "Look at the tower from the hill",
+          "next": "hill"
+        }
+      ]
+    },
+    {
+      "id": "hill",
+      "text": "You climb the hill behind Grandma’s house. From here, Emberfall looks like a handful of dark shapes. Only the tower window shines blue.\n\nA paper bird lands on your shoulder. It has one message written on its wing: FIND THE KEEPER.\n\n‘Well,’ says Pip, ‘that sounds important.’",
+      "choices": [
+        {
+          "text": "Visit the market",
+          "next": "market"
+        },
+        {
+          "text": "Take the river path",
+          "next": "river"
+        }
+      ]
+    },
+    {
+      "id": "market",
+      "text": "The market should be closed, but you hear a loud crash. A girl about your age is trying to catch three runaway apples.\n\nOne apple rolls straight into your shoe. Another bounces into Pip’s hands.\n\n‘I’m Zuri,’ the girl says. ‘My little brother went to the tower to find the missing light. He hasn’t come back.’",
+      "choices": [
+        {
+          "text": "Help Zuri find her brother",
+          "next": "help_zuri"
+        },
+        {
+          "text": "Ask what she knows about the tower",
+          "next": "ask_zuri"
+        }
+      ]
+    },
+    {
+      "id": "help_zuri",
+      "text": "You help Zuri gather the apples. Pip takes a tiny bite from one and looks very pleased with himself.\n\n‘His name is Tobi,’ Zuri says. ‘He took a red scarf and a bag of bread. He said the tower keeper was in trouble.’\n\nShe points to a narrow street. ‘I’ll show you the way.’",
+      "choices": [
+        {
+          "text": "Follow Zuri to the square",
+          "next": "square"
+        },
+        {
+          "text": "Check the bakery first",
+          "next": "bakery"
+        }
+      ]
+    },
+    {
+      "id": "ask_zuri",
+      "text": "‘The keeper used to ring the tower bell every night,’ Zuri says. ‘Tonight, the bell rang three times, then stopped.’\n\nShe holds out half an apple to Pip. He bows before accepting it.\n\n‘I’m going to the tower,’ she says. ‘Will you come?’",
+      "choices": [
+        {
+          "text": "Go with Zuri",
+          "next": "square"
+        },
+        {
+          "text": "Ask at the bakery first",
+          "next": "bakery"
+        }
+      ]
+    },
+    {
+      "id": "bakery",
+      "text": "The bakery door is open. A warm smell drifts out, even though the ovens are dark.\n\nInside, a baker hands you a small loaf. ‘A boy with a red scarf passed here,’ she says. ‘He went to the square. He looked worried, but he was not alone.’\n\n‘Who was with him?’ you ask.\n\nThe baker looks at the ceiling. ‘A very large shadow.’",
+      "choices": [
+        {
+          "text": "Hurry to the square",
+          "next": "square"
+        },
+        {
+          "text": "Ask about the shadow",
+          "next": "shadow_clue"
+        }
+      ]
+    },
+    {
+      "id": "shadow_clue",
+      "text": "‘It didn’t hurt him,’ the baker says. ‘It carried his bag when he dropped it.’\n\nPip looks up from his piece of bread. ‘A helpful shadow? I’d like one of those.’\n\nThe baker gives you a gentle push toward the door. ‘Go on. Your friend may need you.’",
+      "choices": [
+        {
+          "text": "Head to the square",
+          "next": "square"
+        }
+      ]
+    },
+    {
+      "id": "river",
+      "text": "The river shines a little, even in the dark. You follow its sound until you hear someone calling.\n\n‘Help! My boat is stuck!’\n\nA small wooden boat is caught between two rocks. A boy in a red scarf waves at you from inside it. A huge shadow stretches across the water behind him.",
+      "choices": [
+        {
+          "text": "Pull the boat free",
+          "next": "boat"
+        },
+        {
+          "text": "Talk to the shadow",
+          "next": "shadow"
+        }
+      ]
+    },
+    {
+      "id": "boat",
+      "text": "You grab a long branch and push the boat away from the rocks. The boy reaches the bank and jumps out.\n\n‘I’m Tobi,’ he says. ‘Thank you! I was taking bread to the tower keeper.’\n\nThe shadow rises behind him. Pip hides in your pocket.\n\n‘It’s all right,’ Tobi says. ‘That’s my friend, Shade.’",
+      "choices": [
+        {
+          "text": "Meet Shade",
+          "next": "shadow"
+        },
+        {
+          "text": "Ask Tobi about the tower",
+          "next": "tobi"
+        }
+      ]
+    },
+    {
+      "id": "shadow",
+      "text": "The shadow lifts one long hand. It waves.\n\n‘Hello,’ you say.\n\nThe shadow points to Tobi’s bag of bread, then holds it out to you. Pip peeks out of your pocket. ‘Oh. A polite shadow.’\n\nTobi laughs. ‘Shade can’t speak, but Shade always helps me. We’re going to the tower. Will you come?’",
+      "choices": [
+        {
+          "text": "Go with Tobi and Shade",
+          "next": "tobi"
+        },
+        {
+          "text": "Ask Shade to lead the way",
+          "next": "square"
+        }
+      ]
+    },
+    {
+      "id": "tobi",
+      "text": "Tobi opens his bag. Inside are bread, a red scarf, and a small silver bell.\n\n‘The keeper gave me this bell,’ he says. ‘She told me to ring it if the Heart Light ever went out. But when I rang it tonight, nobody came.’\n\nThe bell gives a soft, strange sound. From the tower comes an answering sound.\n\nPip stands up straight. ‘Someone is there.’",
+      "choices": [
+        {
+          "text": "Go to the square",
+          "next": "square"
+        },
+        {
+          "text": "Ring the bell again",
+          "next": "bell"
+        }
+      ]
+    },
+    {
+      "id": "bell",
+      "text": "Tobi rings the silver bell again. This time, a blue light moves across the top of the tower.\n\nThen a paper bird flies down and lands in your hand. It carries a short note: I AM HERE. PLEASE HURRY.\n\n‘That must be the keeper,’ Tobi says. He takes your hand, and you run toward the square together.",
+      "choices": [
+        {
+          "text": "Run to the square",
+          "next": "square"
+        }
       ]
     },
     {
       "id": "square",
-      "text": "The square is empty except for the old fountain, dry as a held note. But the lantern's glow finds the carved stone at its centre — a door you have never noticed, no taller than a child, warm to the touch.",
-      "mood": "tense",
+      "text": "At the centre of town stands a dry fountain. Behind it, the tower door is shut tight.\n\nA note on the door reads: ONLY THE KEEPER CAN OPEN THIS DOOR.\n\n‘That’s not very helpful,’ says Pip.\n\nThen you notice two things: a small door in the fountain and a rope hanging down from the tower window.",
       "choices": [
-        { "text": "Open the small door", "next": "door" },
-        { "text": "Circle the fountain first", "next": "circle" }
+        {
+          "text": "Try the little door",
+          "next": "little_door"
+        },
+        {
+          "text": "Pull the rope",
+          "next": "rope"
+        },
+        {
+          "text": "Call up to the window",
+          "next": "window"
+        }
       ]
     },
     {
-      "id": "raise",
-      "text": "You raise the lantern. The flame leans toward the valley as if answering a call. Far below, one window lights. Then another. The town is waking — not with noise, but with the quiet astonishment of people who have remembered the light.",
-      "mood": "calm",
+      "id": "little_door",
+      "text": "You kneel and open the little door. Inside is a set of tiny stairs and a sign: FOR LANTERN HELPERS ONLY.\n\nPip grins. ‘Finally. A door my size.’\n\nHe slips inside. A moment later, you hear a click. The big tower door swings open.\n\n‘You’re welcome!’ Pip calls.",
       "choices": [
-        { "text": "Carry the light down to them", "next": "downhill" }
+        {
+          "text": "Enter the tower",
+          "next": "tower_hall"
+        }
       ]
     },
     {
-      "id": "watch",
-      "text": "You sit. The valley breathes beneath you — fields, roofs, the dark ribbon of the creek. The lantern rests beside you, patient. Some nights, keeping the light means simply staying with it.",
-      "mood": "calm",
+      "id": "rope",
+      "text": "You pull the rope. A basket drops from the window and lands at your feet. Inside is a key and another note: SORRY. THE STAIRS ARE A MESS.\n\nThe key fits the tower door. When it opens, Pip looks inside.\n\n‘She was not joking about the stairs.’",
       "choices": [
-        { "text": "Stand and begin the descent", "next": "downhill" }
+        {
+          "text": "Enter the tower",
+          "next": "tower_hall"
+        }
       ]
     },
     {
-      "id": "rest",
-      "text": "You rest. The creek keeps its song. Your shoulders lower. The lantern warms your hands. There is nowhere else you need to be, and the night, for once, is not in a hurry.",
-      "mood": "calm",
+      "id": "window",
+      "text": "‘Hello!’ you call. ‘We’re here to help!’\n\nA face appears at the top window. ‘Thank goodness! I’m Nia, the keeper. The shadow door is open, and my stairs have turned into a slide!’\n\nShe drops a key in a basket. You use it to open the tower door.\n\n‘A slide?’ Pip says. ‘This may be the best rescue ever.’",
       "choices": [
-        { "text": "Rise and walk on", "next": "square" }
+        {
+          "text": "Enter the tower",
+          "next": "tower_hall"
+        }
       ]
     },
     {
-      "id": "door",
-      "text": "The door opens onto a room no bigger than a cupboard, and inside it, a hundred tiny lanterns — each one lit, each one waiting. The old keeper's life's work, hidden in plain sight. You understand now: the light was never one lantern. It was always all of them.",
-      "mood": "calm",
+      "id": "tower_hall",
+      "text": "Inside, the stairs have indeed become a long wooden slide. Books, blankets and spoons are sliding down it. A spoon lands on Pip’s head.\n\n‘Still the best rescue ever?’ you ask.\n\n‘Ask me later,’ he says.\n\nA bell rope hangs beside you. An old ladder leans against the wall.",
       "choices": [
-        { "text": "Take one lantern for the town", "next": "ending_light" }
+        {
+          "text": "Climb the ladder",
+          "next": "ladder"
+        },
+        {
+          "text": "Ring the tower bell",
+          "next": "tower_bell"
+        }
       ]
     },
     {
-      "id": "circle",
-      "text": "Circling the fountain, you find the carving repeats — a keeper, a hill, a flame — and beneath it, words worn smooth by a century of thumbs: 'The light is kept by whoever shows up.'",
-      "mood": "tense",
+      "id": "ladder",
+      "text": "You climb slowly. Pip holds your collar while a blanket slides past. At the top, Nia pulls you safely onto the floor.\n\nShe wears a blue coat with too many pockets. ‘I’m Nia,’ she says. ‘Thank you for coming. The Heart Light is in there.’\n\nShe points to a door with blue light shining underneath.",
       "choices": [
-        { "text": "Open the small door", "next": "door" }
+        {
+          "text": "Open the blue door",
+          "next": "heart_room"
+        }
       ]
     },
     {
-      "id": "ending_light",
-      "text": "You carry the lantern down into Emberfall, and window by window, the town remembers its light. The old keeper's hill stands dark behind you now — but that is alright. The light was never the hill's. It was yours, and theirs, and everyone's who shows up. The End.",
-      "mood": "calm",
+      "id": "tower_bell",
+      "text": "You pull the bell rope. DONG! The slide shakes, and a pile of blankets falls neatly at the bottom.\n\nA rope ladder drops from above. Nia, the keeper, waves down to you. ‘Climb up! I’ll hold it!’\n\nAt the top, she points to a door with blue light beneath it. ‘The Heart Light is inside.’",
+      "choices": [
+        {
+          "text": "Open the blue door",
+          "next": "heart_room"
+        }
+      ]
+    },
+    {
+      "id": "heart_room",
+      "text": "You open the door. In the middle of the room floats a small blue light, trapped inside a glass jar. Around it swirls a giant shadow.\n\n‘The shadow took the light,’ Nia says.\n\nBut as you step closer, you see that the jar is cracked. The shadow is holding it together with both hands.\n\n‘Maybe,’ you say, ‘the shadow is trying to help.’",
+      "choices": [
+        {
+          "text": "Talk to the shadow",
+          "next": "talk_shadow"
+        },
+        {
+          "text": "Ask Nia about the jar",
+          "next": "ask_nia"
+        },
+        {
+          "text": "Look for a way to fix the jar",
+          "next": "repair"
+        }
+      ]
+    },
+    {
+      "id": "talk_shadow",
+      "text": "You set your lantern on the floor. ‘Are you trying to keep the light safe?’ you ask.\n\nThe shadow nods. A thin crack runs down the jar. Every time the shadow moves, a little blue light slips out.\n\nNia looks surprised. ‘I thought you wanted to steal it,’ she says.\n\nThe shadow shakes its head, then points to the broken jar.",
+      "choices": [
+        {
+          "text": "Help fix the jar",
+          "next": "repair"
+        },
+        {
+          "text": "Ask if the light needs the jar",
+          "next": "free_light"
+        }
+      ]
+    },
+    {
+      "id": "ask_nia",
+      "text": "‘The jar is very old,’ Nia says. ‘It keeps the Heart Light in one place, but I’ve never seen it crack before.’\n\nPip studies it. ‘What if the light doesn’t want to stay in a jar?’\n\nThe little blue light floats toward you, then back toward the open window.",
+      "choices": [
+        {
+          "text": "Fix the jar",
+          "next": "repair"
+        },
+        {
+          "text": "Open the window",
+          "next": "free_light"
+        }
+      ]
+    },
+    {
+      "id": "repair",
+      "text": "You find a roll of golden thread in Nia’s pocket. Together, you wrap it around the cracked jar while the shadow holds it steady.\n\nThe jar stops shaking. The blue light grows brighter, but it still floats toward the window.\n\n‘We can keep it safe here,’ Nia says, ‘or we can let it choose where to go.’",
+      "choices": [
+        {
+          "text": "Keep the light in the tower",
+          "next": "ending_tower"
+        },
+        {
+          "text": "Let the light choose",
+          "next": "free_light"
+        }
+      ]
+    },
+    {
+      "id": "free_light",
+      "text": "You open the window. Cool night air fills the room. Nia carefully lifts the lid from the jar.\n\nThe blue light floats out. For a moment, everyone is quiet.\n\nThen it splits into dozens of tiny lights. They hover outside, waiting.\n\n‘Where should they go?’ Pip asks.",
+      "choices": [
+        {
+          "text": "Send lights to every house",
+          "next": "ending_houses"
+        },
+        {
+          "text": "Send lights into the sky",
+          "next": "ending_stars"
+        }
+      ]
+    },
+    {
+      "id": "ending_tower",
+      "text": "Nia places the mended jar at the top of the tower. Blue light pours through the window and across Emberfall.\n\nOne by one, the houses shine again. The shadow settles beside the jar, ready to help keep it safe.\n\n‘We make a good team,’ Nia says. Pip bows so deeply that he falls over.\n\nYou laugh. The town can dream again.\n\nTHE END",
+      "choices": []
+    },
+    {
+      "id": "ending_houses",
+      "text": "You lift your lantern. The little lights fly down to the houses, slipping through windows and under doors.\n\nSoon, warm light shines all across Emberfall. People come outside and wave to one another.\n\nPip sits on your shoulder. ‘Think anyone down there has more apples?’\n\n‘Almost certainly,’ you say. And together, you head home.\n\nTHE END",
+      "choices": []
+    },
+    {
+      "id": "ending_stars",
+      "text": "The tiny lights rise into the sky. At first they look like fireflies. Then they spread over Emberfall, brighter than any stars you have seen.\n\nThe town glows beneath them. Nia, Pip and the shadow stand beside you at the window. Nobody speaks for a while.\n\nThen Pip says, ‘I think we made a new sky.’\n\nTHE END",
       "choices": []
     }
   ]

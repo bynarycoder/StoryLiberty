@@ -28,6 +28,9 @@ jobs:
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
 
+      - name: Validate story paths
+        run: python3 scripts/validate_stories.py
+
       - name: Build debug APK
         env:
           # Optional: set a SMARTSPECTRA_API_KEY repo secret to bake a key into
