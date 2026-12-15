@@ -24,6 +24,7 @@ data class VitalsState(
     val expression: String? = null,
     val validationHint: String = "",
     val isSensing: Boolean = false,
+    val isBusy: Boolean = false,
     val error: String? = null,
 ) {
     val arousal: Arousal

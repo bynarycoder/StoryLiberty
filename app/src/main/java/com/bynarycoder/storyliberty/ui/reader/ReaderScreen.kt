@@ -6,6 +6,10 @@ import android.speech.tts.TextToSpeech
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.camera.view.PreviewView
+import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -47,6 +51,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -86,14 +92,27 @@ fun ReaderScreen(
     val largeText by settings.largeText.collectAsState(initial = false)
     val readAloud by settings.readAloud.collectAsState(initial = false)
 
-    val adaptation = remember(vitals, adaptiveEnabled) {
-        AdaptiveEngine.adapt(vitals, adaptiveEnabled)
+    val previewView = remember(context) {
+        PreviewView(context).apply {
+            scaleType = PreviewView.ScaleType.FIT_CENTER
+            // TextureView stays within Compose bounds instead of drawing over the story.
+            implementationMode = PreviewView.ImplementationMode.COMPATIBLE
+            contentDescription = "Live camera preview"
+        }
+    }
+    var showSignalDetails by remember { mutableStateOf(false) }
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_PAUSE) vitalsManager.stopInBackground()
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose {
+            lifecycleOwner.lifecycle.removeObserver(observer)
+            vitalsManager.stopInBackground()
+        }
     }
 
-    var showBreathingPause by remember { mutableStateOf(false) }
-    var breathingStep by remember { mutableIntStateOf(0) }
     var showPermissionDialog by remember { mutableStateOf(false) }
-    var sensingWanted by remember { mutableStateOf(false) }
 
     val effectiveKey = apiKey.ifBlank { BuildConfig.SMARTSPECTRA_API_KEY }
 
@@ -108,50 +127,28 @@ fun ReaderScreen(
     }
     DisposableEffect(tts) { onDispose { tts.stop(); tts.shutdown() } }
 
-    // Auto-offer a breathing pause when the reader is stressed.
-    LaunchedEffect(vitals.arousal) {
-        if (vitals.arousal == Arousal.STRESSED && adaptiveEnabled && !showBreathingPause) {
-            showBreathingPause = true
-        }
-    }
-
-    // Advance the breathing script.
-    LaunchedEffect(showBreathingPause) {
-        if (!showBreathingPause) return@LaunchedEffect
-        breathingStep = 0
-        while (showBreathingPause && breathingStep < AdaptiveEngine.breathingScript.size) {
-            delay(4000)
-            breathingStep++
-        }
-        if (showBreathingPause) showBreathingPause = false
-    }
-
     val permissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission(),
     ) { granted ->
         if (granted) {
-            sensingWanted = true
             scope.launch {
-                vitalsManager.configure(effectiveKey)
-                runCatching { vitalsManager.start() }
+                vitalsManager.attachPreview(previewView.surfaceProvider)
+                vitalsManager.start(effectiveKey)
             }
-        } else {
-            sensingWanted = false
         }
     }
 
-    fun requestSensing() {
+    fun startWithPermission() {
         if (effectiveKey.isBlank()) return
         if (ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) ==
             PackageManager.PERMISSION_GRANTED
         ) {
-            sensingWanted = true
             scope.launch {
-                vitalsManager.configure(effectiveKey)
-                runCatching { vitalsManager.start() }
+                vitalsManager.attachPreview(previewView.surfaceProvider)
+                vitalsManager.start(effectiveKey)
             }
         } else {
-            showPermissionDialog = true
+            permissionLauncher.launch(Manifest.permission.CAMERA)
         }
     }
 
@@ -185,31 +182,27 @@ fun ReaderScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
-                .padding(16.dp),
+                .padding(16.dp)
+                .verticalScroll(rememberScrollState()),
         ) {
-            // Camera preview (only while sensing).
+            // Keep the camera preview small so the story remains readable.
             if (vitals.isSensing) {
-                AndroidView(
-                    factory = { ctx ->
-                        PreviewView(ctx).apply {
-                            scaleType = PreviewView.ScaleType.FILL_CENTER
-                            implementationMode = PreviewView.ImplementationMode.PERFORMANCE
-                            contentDescription = "Camera preview for sensing"
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    AndroidView(
+                        factory = { previewView },
+                        modifier = Modifier.width(96.dp).height(112.dp),
+                    )
+                    Spacer(Modifier.width(16.dp))
+                    Column(Modifier.weight(1f)) {
+                        ExpressionLantern(vitals.expression, adaptiveEnabled)
+                        TextButton(onClick = { showSignalDetails = !showSignalDetails }) {
+                            Text(if (showSignalDetails) "Hide signal details" else "Show signal details")
                         }
-                    },
-                    update = { preview ->
-                        vitalsManager.attachPreview(preview.surfaceProvider)
-                    },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .aspectRatio(4f / 3f),
-                )
-                Spacer(Modifier.height(12.dp))
+                    }
+                }
+                if (showSignalDetails) VitalsStrip(vitals)
+                Text("Keep your face evenly lit and hold still. Pulse and breathing may take longer to appear.", style = MaterialTheme.typography.bodySmall)
             }
-
-            // Vitals strip.
-            VitalsStrip(vitals = vitals)
-            Spacer(Modifier.height(12.dp))
 
             // Sensing toggle.
             if (effectiveKey.isBlank()) {
@@ -223,15 +216,16 @@ fun ReaderScreen(
                     onClick = {
                         if (vitals.isSensing) {
                             scope.launch { vitalsManager.stop() }
-                            sensingWanted = false
                         } else {
-                            requestSensing()
+                            showPermissionDialog = true
                         }
                     },
                     modifier = Modifier.fillMaxWidth(),
+                    enabled = !vitals.isBusy,
                 ) {
                     Text(
-                        if (vitals.isSensing) stringResource(R.string.reader_stop_sensing)
+                        if (vitals.isBusy) "Please wait…"
+                        else if (vitals.isSensing) stringResource(R.string.reader_stop_sensing)
                         else stringResource(R.string.reader_start_sensing),
                     )
                 }
@@ -245,24 +239,14 @@ fun ReaderScreen(
             }
             Spacer(Modifier.height(16.dp))
 
-            // Supportive adaptive message.
-            adaptation.supportiveMessage?.let { message ->
-                Text(
-                    text = message,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.secondary,
-                )
-                Spacer(Modifier.height(8.dp))
+            vitals.error?.let { message ->
+                Text(message, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
             }
 
             // Story text.
             val textStyle = if (largeText) MaterialTheme.typography.headlineSmall
             else MaterialTheme.typography.bodyLarge
-            Column(
-                modifier = Modifier
-                    .weight(1f)
-                    .verticalScroll(rememberScrollState()),
-            ) {
+            Column(modifier = Modifier.fillMaxWidth()) {
                 Text(
                     text = node?.text.orEmpty(),
                     style = textStyle,
@@ -312,35 +296,17 @@ fun ReaderScreen(
         }
     }
 
-    // Breathing pause dialog.
-    if (showBreathingPause) {
-        AlertDialog(
-            onDismissRequest = { showBreathingPause = false },
-            title = { Text(stringResource(R.string.reader_breath_pause_title)) },
-            text = {
-                val step = AdaptiveEngine.breathingScript
-                    .getOrElse(breathingStep) { "Well done." }
-                Text(step)
-            },
-            confirmButton = {
-                TextButton(onClick = { showBreathingPause = false }) {
-                    Text(stringResource(R.string.reader_breath_pause_button))
-                }
-            },
-        )
-    }
-
     // Camera permission rationale.
     if (showPermissionDialog) {
         AlertDialog(
             onDismissRequest = { showPermissionDialog = false },
             title = { Text("Camera access") },
-            text = { Text(stringResource(R.string.reader_camera_permission)) },
+            text = { Text("Sensing uses your front camera to estimate expressions, pulse and breathing through SmartSpectra. Estimates may be unavailable or inaccurate. You can stop at any time, or read without sensing. SmartSpectra may communicate with Presage for authentication and SDK services.") },
             confirmButton = {
                 TextButton(
                     onClick = {
                         showPermissionDialog = false
-                        permissionLauncher.launch(Manifest.permission.CAMERA)
+                        startWithPermission()
                     },
                 ) { Text(stringResource(R.string.reader_camera_allow)) }
             },
@@ -367,4 +333,30 @@ private fun VitalsStrip(vitals: com.bynarycoder.storyliberty.vitals.VitalsState)
             Text("${stringResource(R.string.reader_expression)}: ${vitals.expression ?: "—"}", style = MaterialTheme.typography.bodyMedium)
         }
     }
+}
+
+@Composable
+private fun ExpressionLantern(expression: String?, enabled: Boolean) {
+    val color = when {
+        !enabled || expression == null -> MaterialTheme.colorScheme.outline
+        expression == "Happy" -> MaterialTheme.colorScheme.primary
+        expression == "Neutral" -> MaterialTheme.colorScheme.tertiary
+        else -> MaterialTheme.colorScheme.secondary
+    }
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.size(32.dp).background(color, CircleShape))
+        Spacer(Modifier.width(8.dp))
+        Column {
+            Text("Lantern", style = MaterialTheme.typography.labelLarge)
+            Text(
+                when {
+                    !enabled -> "Response is off in Settings"
+                    expression == null -> "Waiting for expression"
+                    else -> "Expression: $expression"
+                },
+                style = MaterialTheme.typography.bodySmall,
+            )
+        }
+    }
+    Text("The lantern responds to detected expressions, not emotions.", style = MaterialTheme.typography.bodySmall)
 }

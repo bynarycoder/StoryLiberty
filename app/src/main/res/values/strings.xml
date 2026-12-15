@@ -3,7 +3,7 @@
 
     <!-- Onboarding -->
     <string name="onboarding_title">Stories that listen to you</string>
-    <string name="onboarding_body">StoryLiberty is an accessibility-first interactive storybook. While you read, the front camera gently senses your pulse, breathing and expressions (with your permission) so the story can slow down, offer a breathing pause, or brighten its path to match how you feel.</string>
+    <string name="onboarding_body">StoryLiberty is an interactive storybook. You can read without sensing, or opt in to use the camera to estimate signals and change the lantern display. These estimates do not determine how you feel.</string>
     <string name="onboarding_api_key_hint">SmartSpectra API key (free at physiology.presagetech.com)</string>
     <string name="onboarding_continue">Continue</string>
     <string name="onboarding_skip">Skip for now</string>
@@ -50,5 +50,5 @@
     <string name="settings_reduced_motion">Reduced motion</string>
     <string name="settings_reduced_motion_desc">Minimise animations and transitions</string>
     <string name="settings_adaptive">Adaptive storytelling</string>
-    <string name="settings_adaptive_desc">Let your vitals shape pacing and breathing pauses</string>
+    <string name="settings_adaptive_desc">Let detected expressions change the lantern display</string>
 </resources>
