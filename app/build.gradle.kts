@@ -23,6 +23,8 @@ android {
         versionCode = 1
         versionName = "1.0.0"
 
+        buildConfigField("String", "SMARTSPECTRA_API_KEY", "\"$smartSpectraApiKey\"")
+
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables { useSupportLibrary = true }
     }
@@ -45,7 +47,6 @@ android {
         buildConfig = true
     }
 
-    buildConfigField("String", "SMARTSPECTRA_API_KEY", "\"$smartSpectraApiKey\"")
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
