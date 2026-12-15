@@ -1,6 +1,8 @@
 package com.bynarycoder.storyliberty.feature.reader.presentation
 
 import android.os.SystemClock
+import android.content.Intent
+import android.provider.Settings
 import android.Manifest
 import android.content.pm.PackageManager
 import android.speech.tts.TextToSpeech
@@ -145,9 +147,10 @@ fun ReaderScreen(
     }
 
     // Read the currently displayed passage once the Android TTS engine is ready.
-    var ttsReady by remember { mutableStateOf(false) }
+    var ttsStatus by remember { mutableStateOf<Int?>(null) }
+    var ttsError by remember { mutableStateOf<String?>(null) }
     val tts = remember(context) {
-        TextToSpeech(context) { status -> ttsReady = status == TextToSpeech.SUCCESS }
+        TextToSpeech(context) { status -> ttsStatus = status }
     }
     DisposableEffect(tts) { onDispose { tts.stop(); tts.shutdown() } }
 
@@ -187,9 +190,14 @@ fun ReaderScreen(
     val node = engine.currentNode
     @Suppress("UNUSED_EXPRESSION") nodeTick
     val spokenPassage = selectedTrail?.let { trailResult ?: it.opening } ?: node?.text.orEmpty()
-    LaunchedEffect(spokenPassage, readAloud, ttsReady) {
-        if (readAloud && ttsReady && spokenPassage.isNotBlank()) {
-            tts.speak(spokenPassage, TextToSpeech.QUEUE_FLUSH, null, "story")
+    fun speakPassage() {
+        if (ttsStatus != TextToSpeech.SUCCESS) return
+        val result = tts.speak(spokenPassage, TextToSpeech.QUEUE_FLUSH, null, "story")
+        ttsError = if (result == TextToSpeech.ERROR) "Speech could not start. Check your phone's text-to-speech voice and media volume." else null
+    }
+    LaunchedEffect(spokenPassage, readAloud, ttsStatus) {
+        if (readAloud && ttsStatus == TextToSpeech.SUCCESS && spokenPassage.isNotBlank()) {
+            speakPassage()
         } else if (!readAloud) tts.stop()
     }
 
@@ -281,6 +289,29 @@ fun ReaderScreen(
 
             vitals.error?.let { message ->
                 Text(message, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
+            }
+
+            if (readAloud) {
+                when (ttsStatus) {
+                    null -> Text("Starting the phone's voice…", style = MaterialTheme.typography.bodySmall)
+                    TextToSpeech.SUCCESS -> {
+                        Row {
+                            TextButton(onClick = { speakPassage() }) { Text("Read this passage") }
+                            TextButton(onClick = { tts.stop() }) { Text("Stop reading") }
+                        }
+                    }
+                    else -> Text("No text-to-speech voice is available. Check your phone's text-to-speech settings.",
+                        style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
+                }
+                ttsError?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
+                if (ttsStatus != null && ttsStatus != TextToSpeech.SUCCESS || ttsError != null) {
+                    TextButton(onClick = {
+                        val voiceSettings = Intent("com.android.settings.TTS_SETTINGS")
+                        val fallback = Intent(Settings.ACTION_SETTINGS)
+                        runCatching { context.startActivity(voiceSettings) }
+                            .onFailure { runCatching { context.startActivity(fallback) } }
+                    }) { Text("Open phone settings") }
+                }
             }
 
             val textStyle = if (largeText) MaterialTheme.typography.headlineSmall

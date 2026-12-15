@@ -11,6 +11,13 @@
         android:name="android.hardware.camera"
         android:required="false" />
 
+    <!-- Android 11+ package visibility is needed to find installed TTS engines. -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE" />
+        </intent>
+    </queries>
+
     <application
         android:name=".StoryLibertyApp"
         android:allowBackup="true"
