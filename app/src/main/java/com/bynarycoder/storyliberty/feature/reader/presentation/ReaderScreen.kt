@@ -228,7 +228,7 @@ fun ReaderScreen(
                 Spacer(Modifier.height(8.dp))
                 AndroidView(
                     factory = { previewView },
-                    modifier = if (expandedCamera) Modifier.fillMaxWidth().height(screenHeight * 0.5f)
+                    modifier = if (expandedCamera) Modifier.fillMaxWidth().height(screenHeight * 0.25f)
                         else Modifier.width(96.dp).height(112.dp),
                 )
                 Row(verticalAlignment = Alignment.CenterVertically) {
