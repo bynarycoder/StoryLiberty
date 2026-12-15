@@ -16,7 +16,7 @@ import kotlin.math.roundToInt
 /**
  * Owns the SmartSpectra SDK session and exposes a single [StateFlow] of
  * [VitalsState] for the UI. The SDK measures pulse, breathing, HRV, EDA and
- * facial expression from the front camera, entirely on-device.
+ * facial expression from the front camera.
  *
  * API key resolution order: the key saved in Settings, then the build-time
  * `BuildConfig.SMARTSPECTRA_API_KEY` (set from a CI secret / Gradle property).
@@ -43,7 +43,7 @@ class VitalsManager(private val context: Context) {
     }
 
     /** Attach the camera preview surface (a CameraX [androidx.camera.view.PreviewView]). */
-    fun attachPreview(surfaceProvider: androidx.camera.view.PreviewView.SurfaceProvider) {
+    fun attachPreview(surfaceProvider: androidx.camera.core.Preview.SurfaceProvider) {
         sdk.config.previewSurfaceProvider = surfaceProvider
     }
 
@@ -86,7 +86,7 @@ class VitalsManager(private val context: Context) {
                 }
                 if (metrics.hasEda()) {
                     metrics.eda.traceList.lastOrNull()?.value
-                        ?.let { next = next.copy(eda = it) }
+                        ?.let { next = next.copy(eda = it.toDouble()) }
                 }
                 if (metrics.hasFace()) {
                     val expression = metrics.face.expressionList.lastOrNull()
