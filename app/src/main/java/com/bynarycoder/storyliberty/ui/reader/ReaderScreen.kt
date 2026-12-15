@@ -355,48 +355,16 @@ fun ReaderScreen(
 
 @Composable
 private fun VitalsStrip(vitals: com.bynarycoder.storyliberty.vitals.VitalsState) {
-    Card(
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        modifier = Modifier.fillMaxWidth(),
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(12.dp),
-            horizontalArrangement = Arrangement.SpaceEvenly,
-        ) {
-            VitalCell(
-                label = stringResource(R.string.reader_pulse),
-                value = vitals.pulseBpm?.let { "$it ${stringResource(R.string.reader_bpm)}" } ?: "--",
-            )
-            VitalCell(
-                label = stringResource(R.string.reader_breathing),
-                value = vitals.breathingBpm?.let { "$it ${stringResource(R.string.reader_bpm)}" } ?: "--",
-            )
-            VitalCell(
-                label = stringResource(R.string.reader_hrv),
-                value = vitals.hrvRmssdMs?.let { "${it.toInt()} ${stringResource(R.string.reader_ms)}" } ?: "--",
-            )
-            VitalCell(
-                label = stringResource(R.string.reader_expression),
-                value = vitals.expression ?: "--",
-            )
+    Column(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
+        Text(stringResource(R.string.reader_vitals_title), style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.primary)
+        if (!vitals.isSensing) {
+            Text("Sensing is off. You can read without it.", style = MaterialTheme.typography.bodyMedium)
+        } else {
+            Text("${stringResource(R.string.reader_pulse)}: ${vitals.pulseBpm?.let { "$it ${stringResource(R.string.reader_bpm)}" } ?: "—"}", style = MaterialTheme.typography.bodyMedium)
+            Text("${stringResource(R.string.reader_breathing)}: ${vitals.breathingBpm?.let { "$it ${stringResource(R.string.reader_bpm)}" } ?: "—"}", style = MaterialTheme.typography.bodyMedium)
+            Text("${stringResource(R.string.reader_hrv)}: ${vitals.hrvRmssdMs?.let { "${it.toInt()} ${stringResource(R.string.reader_ms)}" } ?: "—"}", style = MaterialTheme.typography.bodyMedium)
+            Text("${stringResource(R.string.reader_expression)}: ${vitals.expression ?: "—"}", style = MaterialTheme.typography.bodyMedium)
         }
-    }
-}
-
-@Composable
-private fun VitalCell(label: String, value: String) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurface,
-        )
-        Text(
-            text = value,
-            style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.onSurface,
-        )
     }
 }
