@@ -1,6 +1,8 @@
 package com.bynarycoder.storyliberty.feature.library.presentation
 
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -69,7 +71,7 @@ fun LibraryScreen(stories: StoryRepository, onOpenStory: (String) -> Unit, onOpe
             item {
                 Spacer(Modifier.height(16.dp))
                 Image(painter = painterResource(R.drawable.storyliberty_logo),
-                    contentDescription = "StoryLiberty logo", modifier = Modifier.size(96.dp))
+                    contentDescription = "StoryLiberty logo", modifier = Modifier.size(96.dp).clip(CircleShape))
                 Spacer(Modifier.height(12.dp))
                 Text("YOUR READING ROOM", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
                 Spacer(Modifier.height(8.dp))
