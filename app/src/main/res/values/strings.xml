@@ -48,7 +48,7 @@
     <string name="settings_read_aloud">Read aloud</string>
     <string name="settings_read_aloud_desc">Speak story text using text-to-speech</string>
     <string name="settings_reduced_motion">Reduced motion</string>
-    <string name="settings_reduced_motion_desc">Minimise animations and transitions</string>
+    <string name="settings_reduced_motion_desc">Remove screen transition fades</string>
     <string name="settings_adaptive">Adaptive storytelling</string>
     <string name="settings_adaptive_desc">Let live expression estimates reveal optional story paths</string>
 </resources>

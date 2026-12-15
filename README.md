@@ -11,7 +11,7 @@ breathing and HRV may be unavailable and do not currently change the story.
 
 ## Accessibility first
 
-- Large-text option, high-contrast theme, reduced-motion option.
+- Large-text option, high-contrast theme, and a reduced-motion option that removes navigation fades. Standard Android/Material controls may still animate.
 - Experimental **read-aloud** (text-to-speech); needs further device testing.
 - Some TalkBack labels and large controls; accessibility testing is still needed.
 - Works fully without the camera — sensing is an enhancement, never a requirement.

@@ -1,6 +1,11 @@
 package com.bynarycoder.storyliberty.app.navigation
 
 import com.bynarycoder.storyliberty.feature.story.domain.StoryRepository
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -33,9 +38,17 @@ fun StoryLibertyNav(
 ) {
     val navController = rememberNavController()
     val onboardingDone by settings.onboardingDone.collectAsState(initial = false)
+    val reducedMotion by settings.reducedMotion.collectAsState(initial = false)
     val startDestination = if (onboardingDone) Routes.LIBRARY else Routes.ONBOARDING
 
-    NavHost(navController = navController, startDestination = startDestination) {
+    NavHost(
+        navController = navController,
+        startDestination = startDestination,
+        enterTransition = { if (reducedMotion) EnterTransition.None else fadeIn(tween(220)) },
+        exitTransition = { if (reducedMotion) ExitTransition.None else fadeOut(tween(220)) },
+        popEnterTransition = { if (reducedMotion) EnterTransition.None else fadeIn(tween(220)) },
+        popExitTransition = { if (reducedMotion) ExitTransition.None else fadeOut(tween(220)) },
+    ) {
         composable(Routes.ONBOARDING) {
             OnboardingScreen(
                 settings = settings,
