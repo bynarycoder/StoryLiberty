@@ -10,6 +10,7 @@ data class Story(
     val id: String,
     val title: String,
     val author: String = "StoryLiberty",
+    val genre: String = "Fantasy",
     val description: String = "",
     val coverColor: String = "#6D5DF6",
     val startNode: String,

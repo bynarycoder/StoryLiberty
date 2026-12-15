@@ -1,0 +1,260 @@
+{
+  "id": "star-island.json",
+  "title": "The Light on Star Island",
+  "author": "StoryLiberty",
+  "genre": "Adventure",
+  "description": "Sail through singing rocks and help bring a lighthouse back to life.",
+  "coverColor": "#AC7826",
+  "startNode": "start",
+  "nodes": [
+    {
+      "id": "start",
+      "text": "On the morning of the big boat race, a message washes up on the beach. It is inside a green bottle.\n\nHELP. THE LIGHT ON STAR ISLAND HAS GONE OUT.\n\nYour friend Amara reads it twice. ‘Star Island? That place isn't on any map!’\n\nYou pick up your lantern. ‘Then let's find it.’",
+      "choices": [
+        {
+          "text": "Find a boat",
+          "next": "boat"
+        },
+        {
+          "text": "Ask the harbour keeper",
+          "next": "harbour"
+        }
+      ]
+    },
+    {
+      "id": "harbour",
+      "text": "The harbour keeper checks the message. ‘I know this paper,’ she says. ‘It belongs to my brother. He looks after the island lighthouse.’\n\nShe gives you a small compass. ‘It points to the island when the sea is clear. But watch out for the singing rocks.’\n\nAmara grins. ‘Rocks that sing? This will be fun.’",
+      "choices": [
+        {
+          "text": "Get a boat",
+          "next": "boat"
+        },
+        {
+          "text": "Ask about the rocks",
+          "next": "rocks_clue"
+        }
+      ]
+    },
+    {
+      "id": "rocks_clue",
+      "text": "‘The rocks sing when waves pass through them,’ the keeper says. ‘Listen for the low note. That's the safe way through.’\n\nShe hands you the compass. ‘And take care of each other.’",
+      "choices": [
+        {
+          "text": "Go to your boat",
+          "next": "boat"
+        }
+      ]
+    },
+    {
+      "id": "boat",
+      "text": "You and Amara push a little boat into the water. The lantern hangs from the front, shining over the waves.\n\nSoon the town is far behind you. Ahead, dark clouds gather. To your left, a small bird circles over the water.\n\n‘Which way, captain?’ Amara asks.",
+      "choices": [
+        {
+          "text": "Follow the bird",
+          "next": "bird"
+        },
+        {
+          "text": "Sail around the clouds",
+          "next": "clouds"
+        }
+      ]
+    },
+    {
+      "id": "bird",
+      "text": "You follow the bird to a fishing boat. An old fisher is trying to pull in a net.\n\n‘I saw a light go out beyond the rocks,’ he says. ‘Help me with this net, and I'll show you the safe path.’",
+      "choices": [
+        {
+          "text": "Help with the net",
+          "next": "help_fisher"
+        },
+        {
+          "text": "Ask for directions",
+          "next": "directions"
+        }
+      ]
+    },
+    {
+      "id": "help_fisher",
+      "text": "You and Amara pull the net together. Inside is a huge silver fish—and one very surprised crab.\n\nThe fisher laughs. ‘Thank you! Keep this whistle. If the fog gets thick, blow it twice. I'll be close by.’\n\nHe points to a gap between the rocks.",
+      "choices": [
+        {
+          "text": "Sail toward the gap",
+          "next": "singing_rocks"
+        }
+      ]
+    },
+    {
+      "id": "directions",
+      "text": "The fisher points beyond the waves. ‘Through those rocks. Listen carefully before you choose a way.’\n\nAs you sail on, the bird follows, resting on the side of your boat whenever it gets tired.",
+      "choices": [
+        {
+          "text": "Sail toward the rocks",
+          "next": "singing_rocks"
+        }
+      ]
+    },
+    {
+      "id": "clouds",
+      "text": "You steer around the dark clouds. The wind pushes your boat faster, and Amara holds the lantern tight.\n\n‘Look!’ she says. Through the mist you can see tall rocks rising from the water. A strange sound comes from between them, like someone humming.",
+      "choices": [
+        {
+          "text": "Sail toward the sound",
+          "next": "singing_rocks"
+        },
+        {
+          "text": "Stop and listen",
+          "next": "listen"
+        }
+      ]
+    },
+    {
+      "id": "listen",
+      "text": "You stop the boat and listen. Some rocks make high sounds. One makes a low, steady note.\n\nAmara points. ‘That gap is wider than the others. Let's try it.’",
+      "choices": [
+        {
+          "text": "Take the low-sounding path",
+          "next": "singing_rocks"
+        }
+      ]
+    },
+    {
+      "id": "singing_rocks",
+      "text": "The rocks hum around you as waves move through them. You follow the low note and reach the other side safely.\n\nThere it is: Star Island. A lighthouse stands above a forest, its top dark. On the beach, someone waves a red cloth.",
+      "choices": [
+        {
+          "text": "Land on the beach",
+          "next": "beach"
+        },
+        {
+          "text": "Look for another landing",
+          "next": "cove"
+        }
+      ]
+    },
+    {
+      "id": "beach",
+      "text": "A boy named Sami runs toward your boat. ‘You got my message!’ he says. ‘My dad is the keeper. A storm broke the lighthouse lamp, and boats can't see the rocks.’\n\nHe leads you up a path. At a fork, a sign points toward the forest and the lighthouse steps.",
+      "choices": [
+        {
+          "text": "Take the forest path",
+          "next": "forest"
+        },
+        {
+          "text": "Climb the steps",
+          "next": "steps"
+        }
+      ]
+    },
+    {
+      "id": "cove",
+      "text": "You find a quiet cove and tie your boat to a tree. A boy runs down the beach toward you.\n\n‘I'm Sami! Did you find my message?’ He explains that a storm broke the lighthouse lamp.\n\nHe offers to guide you through the forest or up the old steps.",
+      "choices": [
+        {
+          "text": "Go through the forest",
+          "next": "forest"
+        },
+        {
+          "text": "Take the steps",
+          "next": "steps"
+        }
+      ]
+    },
+    {
+      "id": "forest",
+      "text": "The forest path is cool and shady. Suddenly, Amara stops. A small goat is stuck behind a fallen branch.\n\n‘We can't leave it there,’ she says. Together, you lift the branch. The goat runs ahead, then stops and looks back at you.",
+      "choices": [
+        {
+          "text": "Follow the goat",
+          "next": "goat"
+        },
+        {
+          "text": "Continue to the lighthouse",
+          "next": "lighthouse"
+        }
+      ]
+    },
+    {
+      "id": "goat",
+      "text": "The goat leads you to a shed beside the lighthouse. Inside are tools, a coil of rope and a clean glass lamp cover.\n\n‘That might help Dad fix the light!’ says Sami. He carries it as you hurry up the hill.",
+      "choices": [
+        {
+          "text": "Go to the lighthouse",
+          "next": "lighthouse"
+        }
+      ]
+    },
+    {
+      "id": "steps",
+      "text": "The old steps climb high above the sea. Halfway up, you find a rope bridge with one loose board.\n\nAmara holds the rope steady while you help Sami across. Then he holds it for you.\n\nAt the top, a man calls from the lighthouse window. ‘Sami! You found help!’",
+      "choices": [
+        {
+          "text": "Meet the keeper",
+          "next": "lighthouse"
+        }
+      ]
+    },
+    {
+      "id": "lighthouse",
+      "text": "The keeper welcomes you inside. His lamp is broken, and thick fog is rolling toward the island.\n\n‘We have two problems,’ he says. ‘The lamp needs a new cover, and the boats need a light now.’\n\nYour lantern glows in your hand. Amara looks at the tools on the table.",
+      "choices": [
+        {
+          "text": "Help Amara repair the lamp",
+          "next": "repair"
+        },
+        {
+          "text": "Use your lantern as a signal",
+          "next": "signal"
+        },
+        {
+          "text": "Light a safe path for the boats",
+          "next": "path"
+        }
+      ]
+    },
+    {
+      "id": "repair",
+      "text": "You and Amara clean the lamp and fit a new glass cover. Sami turns the handle. Once. Twice.\n\nA bright beam sweeps over the sea. From far away comes the sound of a boat horn.\n\nThe keeper smiles. ‘You brought our light back.’",
+      "choices": [
+        {
+          "text": "See the ending",
+          "next": "end_light"
+        }
+      ]
+    },
+    {
+      "id": "signal",
+      "text": "You carry your lantern to the lighthouse window. Sami shows you how to send short flashes toward the sea.\n\nA boat flashes back. Then another. The keeper uses your signal to guide them around the rocks while Amara works on the lamp.",
+      "choices": [
+        {
+          "text": "See the ending",
+          "next": "end_signal"
+        }
+      ]
+    },
+    {
+      "id": "path",
+      "text": "The keeper gives you a box of small lanterns. You, Amara and Sami place them along the safe path near the shore.\n\nSoon a line of warm lights shines through the fog. One by one, the boats follow it safely home.",
+      "choices": [
+        {
+          "text": "See the ending",
+          "next": "end_path"
+        }
+      ]
+    },
+    {
+      "id": "end_light",
+      "text": "By sunset, the fog has lifted. The lighthouse turns above Star Island, bright and steady.\n\nThe keeper gives you a picture of the island for your own map. On the way home, Amara laughs. ‘Next time someone says an island isn't real, I'm checking for myself.’\n\nTHE END",
+      "choices": []
+    },
+    {
+      "id": "end_signal",
+      "text": "The last boat passes safely through the rocks. Behind you, the repaired lighthouse begins to shine.\n\n‘Your little lantern did a big job,’ says Sami. You smile as you and Amara sail home under a sky full of stars.\n\nTHE END",
+      "choices": []
+    },
+    {
+      "id": "end_path",
+      "text": "The boats reach the harbour, and the island is safe again. The keeper hangs one of the small lanterns outside for you to see when you visit.\n\n‘There's always room for you here,’ Sami says.\n\nAmara is already planning the next trip.\n\nTHE END",
+      "choices": []
+    }
+  ]
+}

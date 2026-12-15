@@ -48,6 +48,7 @@ class AssetStoryRepository(private val context: Context) : StoryRepository {
             id = obj.getString("id"),
             title = obj.getString("title"),
             author = obj.optString("author", "StoryLiberty"),
+            genre = obj.optString("genre", "Fantasy").ifBlank { "Fantasy" },
             description = obj.optString("description", ""),
             coverColor = obj.optString("coverColor", "#6D5DF6"),
             startNode = obj.getString("startNode"),

@@ -8,6 +8,8 @@ files = sorted(folder.glob('*.json'))
 assert files, 'No bundled stories found'
 for path in files:
     story = json.loads(path.read_text(encoding='utf-8'))
+    assert story['id'] == path.name, f'{path.name}: story ID must match asset filename'
+    assert story.get('genre', '').strip(), f'{path.name}: missing genre'
     nodes = story['nodes']
     by_id = {node['id']: node for node in nodes}
     assert len(by_id) == len(nodes), f'{path.name}: duplicate node ID'

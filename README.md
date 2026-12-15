@@ -64,7 +64,7 @@ is needed. Unit tests cover story navigation and expression mapping.
 ## Adding a story
 
 Drop a JSON file into `app/src/main/assets/stories/` following the shape of
-`the-lantern-keeper.json`: an `id`, `title`, `startNode`, and a `nodes` list
+`the-lantern-keeper.json`: an `id` (the JSON filename), `title`, `genre`, `startNode`, and a `nodes` list
 where each node has `text` and `choices` (`text` + `next`). A node with no
 choices is an ending.
 

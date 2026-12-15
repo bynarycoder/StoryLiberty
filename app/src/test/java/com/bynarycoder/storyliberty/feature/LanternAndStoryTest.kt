@@ -32,6 +32,9 @@ class LanternAndStoryTest {
         assertEquals("The hidden map", lightTrailFor("Neutral")?.title)
         assertEquals("The quiet garden", lightTrailFor("Sad")?.title)
         assertEquals("The red thread", lightTrailFor("Angry")?.title)
+        assertEquals("The sea bird's message", lightTrailFor("Happy", "Adventure")?.title)
+        assertEquals("The quiet shelf", lightTrailFor("Sad", "Mystery")?.title)
+        assertEquals(null, lightTrailFor(null, "Adventure"))
     }
     @Test fun storyChoiceBackAndRestart() {
         val story = Story(id = "test", title = "Test", startNode = "start", nodes = listOf(

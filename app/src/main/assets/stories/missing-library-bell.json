@@ -1,0 +1,258 @@
+{
+  "id": "missing-library-bell.json",
+  "title": "The Mystery of the Missing Bell",
+  "author": "StoryLiberty",
+  "genre": "Mystery",
+  "description": "Find clues, ask questions and discover what happened to the library bell.",
+  "coverColor": "#AC7826",
+  "startNode": "start",
+  "nodes": [
+    {
+      "id": "start",
+      "text": "The bell at the town library rings at nine every morning. But today, when the clock strikes nine, there is no sound.\n\nYour friend Kemi meets you at the door. ‘The little silver bell is missing,’ she says. ‘The library opens in one hour, and everyone thinks someone stole it.’\n\nYou pick up your lantern. ‘Let's look for clues before we decide what happened.’",
+      "choices": [
+        {
+          "text": "Look at the bell shelf",
+          "next": "shelf"
+        },
+        {
+          "text": "Talk to the librarian",
+          "next": "librarian"
+        }
+      ]
+    },
+    {
+      "id": "librarian",
+      "text": "The librarian, Mr Bello, points to the empty shelf. ‘The bell was here last night. I locked the front door myself.’\n\n‘Did anyone else stay late?’ Kemi asks.\n\n‘Only Ada, our cleaner. But I don't know what happened, so let's not blame anyone.’",
+      "choices": [
+        {
+          "text": "Look at the shelf",
+          "next": "shelf"
+        },
+        {
+          "text": "Talk to Ada",
+          "next": "ada"
+        }
+      ]
+    },
+    {
+      "id": "shelf",
+      "text": "The shelf is dusty, except for a clean circle where the bell used to sit. Beside it is a small yellow feather and a scrap of blue paper.\n\nKemi holds up the feather. ‘Maybe a bird took it!’\n\n‘Maybe,’ you say. ‘Let's keep looking.’",
+      "choices": [
+        {
+          "text": "Examine the paper",
+          "next": "paper"
+        },
+        {
+          "text": "Look for the bird",
+          "next": "bird"
+        }
+      ]
+    },
+    {
+      "id": "paper",
+      "text": "On the blue paper are three words: FOR THE PARADE.\n\n‘There's a parade in town today,’ Kemi says. ‘Do you think someone borrowed the bell?’\n\nYou notice blue paper tied to a gift box near the reading table.",
+      "choices": [
+        {
+          "text": "Check the gift box",
+          "next": "box"
+        },
+        {
+          "text": "Ask Ada about the paper",
+          "next": "ada"
+        }
+      ]
+    },
+    {
+      "id": "bird",
+      "text": "You hear a soft chirp near the window. A little yellow bird is sitting outside. It looks at you, then hops toward a tree.\n\nThere is something shiny in the nest—but from here, you can't tell what it is.",
+      "choices": [
+        {
+          "text": "Look under the tree",
+          "next": "tree"
+        },
+        {
+          "text": "Ask before climbing",
+          "next": "ada"
+        }
+      ]
+    },
+    {
+      "id": "ada",
+      "text": "Ada is carrying a bucket of water. ‘I didn't take the bell,’ she says. ‘But I did see the library window open this morning. And I found this blue ribbon on the floor.’\n\nShe hands you the ribbon. ‘Maybe it belongs to the parade team. Ask them before you jump to any ideas.’",
+      "choices": [
+        {
+          "text": "Visit the parade team",
+          "next": "parade"
+        },
+        {
+          "text": "Check the window",
+          "next": "window"
+        }
+      ]
+    },
+    {
+      "id": "box",
+      "text": "The gift box holds a paper crown, three ribbons and a note: HAPPY LIBRARY DAY!\n\nKemi smiles. ‘Someone is planning a surprise.’\n\nAt the bottom is a drawing of the library bell with an arrow pointing toward the garden.",
+      "choices": [
+        {
+          "text": "Go to the garden",
+          "next": "garden"
+        },
+        {
+          "text": "Check the window",
+          "next": "window"
+        }
+      ]
+    },
+    {
+      "id": "window",
+      "text": "The window is open just wide enough for a bird. On the sill is another yellow feather—and a small piece of blue ribbon.\n\nOutside, you spot the yellow bird carrying a shiny object. It flies toward the garden.",
+      "choices": [
+        {
+          "text": "Follow the bird",
+          "next": "garden"
+        },
+        {
+          "text": "Ask the parade team first",
+          "next": "parade"
+        }
+      ]
+    },
+    {
+      "id": "tree",
+      "text": "Beneath the tree you find a shiny spoon, two bottle tops and a yellow feather. The bird has quite a collection.\n\nBut there is no bell. Then you hear a faint ringing sound from the garden.",
+      "choices": [
+        {
+          "text": "Follow the ringing",
+          "next": "garden"
+        }
+      ]
+    },
+    {
+      "id": "parade",
+      "text": "At the parade table, a girl named Tari is cutting blue paper.\n\n‘We made decorations for Library Day,’ she says. ‘We wanted the bell to lead the parade, so I asked to borrow it. But Mr Bello said he would bring it himself.’\n\nShe points to the garden. ‘I heard a bell there a little while ago.’",
+      "choices": [
+        {
+          "text": "Go to the garden",
+          "next": "garden"
+        }
+      ]
+    },
+    {
+      "id": "garden",
+      "text": "In the garden, you hear the ringing again: ting, ting, ting. The yellow bird hops along a path, carrying something shiny in its beak.\n\nKemi walks quietly behind it. At the end of the path is a shed with a door that won't close properly.\n\n‘The sound is coming from inside,’ she whispers.",
+      "choices": [
+        {
+          "text": "Knock on the shed door",
+          "next": "knock"
+        },
+        {
+          "text": "Look through the window",
+          "next": "shed_window"
+        }
+      ]
+    },
+    {
+      "id": "knock",
+      "text": "You knock. The ringing stops.\n\n‘Hello?’ says a small voice. ‘I'm stuck.’\n\nYou pull the door gently. Inside is a little boy holding the silver bell. The yellow bird sits beside him.\n\n‘I only wanted to practise for the parade,’ he says. ‘Then the door got stuck.’",
+      "choices": [
+        {
+          "text": "Help him out",
+          "next": "help_boy"
+        },
+        {
+          "text": "Ask about the bell",
+          "next": "ask_boy"
+        }
+      ]
+    },
+    {
+      "id": "shed_window",
+      "text": "Through the window, you see a little boy holding the missing bell. The yellow bird is beside him, pecking at a bottle top.\n\n‘Are you all right?’ you call.\n\n‘I'm stuck!’ he says. ‘I borrowed the bell for the parade, but the door won't open.’",
+      "choices": [
+        {
+          "text": "Open the door",
+          "next": "help_boy"
+        },
+        {
+          "text": "Ask how he got the bell",
+          "next": "ask_boy"
+        }
+      ]
+    },
+    {
+      "id": "ask_boy",
+      "text": "‘Mr Bello said I could practise ringing the bell in the garden,’ the boy explains. ‘I'm sorry I didn't tell anyone. The bird followed me, and then the door got stuck.’\n\nKemi smiles. ‘Let's get you out first. Then we can explain together.’",
+      "choices": [
+        {
+          "text": "Help him out",
+          "next": "help_boy"
+        }
+      ]
+    },
+    {
+      "id": "help_boy",
+      "text": "You and Kemi lift the door while the boy pushes from inside. It opens with a squeak.\n\n‘I'm Malik,’ he says. He holds out the bell. ‘I didn't mean to worry anyone.’\n\nThe library opens in ten minutes. You can return the bell, help Malik practise, or ask everyone to join the parade.",
+      "choices": [
+        {
+          "text": "Return the bell to Mr Bello",
+          "next": "return_bell"
+        },
+        {
+          "text": "Help Malik practise",
+          "next": "practise"
+        },
+        {
+          "text": "Invite everyone to the parade",
+          "next": "invite"
+        }
+      ]
+    },
+    {
+      "id": "return_bell",
+      "text": "You take Malik and the bell back to Mr Bello. The librarian listens to the whole story.\n\n‘I did say he could practise,’ he admits. ‘I'm sorry I forgot to tell everyone.’\n\nAda smiles. Kemi puts the yellow feather on the table. ‘Our bird was a clue, not a thief.’",
+      "choices": [
+        {
+          "text": "See the ending",
+          "next": "end_bell"
+        }
+      ]
+    },
+    {
+      "id": "practise",
+      "text": "You help Malik hold the bell straight. He rings it once: ting! Then twice: ting, ting!\n\nTogether, you return to the library and tell Mr Bello what happened. ‘It sounds as if you're ready to lead the parade,’ he tells Malik.",
+      "choices": [
+        {
+          "text": "See the ending",
+          "next": "end_parade"
+        }
+      ]
+    },
+    {
+      "id": "invite",
+      "text": "You and Kemi tell Mr Bello, Ada and Tari what happened. Everyone agrees that Malik should lead the Library Day parade.\n\nAda brings the ribbons, Tari brings the paper crowns, and the yellow bird watches from the tree.",
+      "choices": [
+        {
+          "text": "See the ending",
+          "next": "end_friends"
+        }
+      ]
+    },
+    {
+      "id": "end_bell",
+      "text": "At nine o'clock, the bell rings again. Readers arrive at the library, and Mr Bello thanks you and Kemi for looking carefully before blaming anyone.\n\nOutside, the yellow bird flies past with a bottle top. It has another treasure to add to its nest.\n\nTHE END",
+      "choices": []
+    },
+    {
+      "id": "end_parade",
+      "text": "Malik leads the parade through the library garden, ringing the silver bell. Children follow in paper crowns.\n\n‘Best mystery ever,’ Kemi says.\n\n‘Especially because nobody stole anything,’ you reply.\n\nTHE END",
+      "choices": []
+    },
+    {
+      "id": "end_friends",
+      "text": "Soon everyone is walking through the garden together. Malik rings the bell, and Ada ties a blue ribbon around its handle.\n\nYou and Kemi hang a sign on the library door: MYSTERY SOLVED. ALL ARE WELCOME.\n\nTHE END",
+      "choices": []
+    }
+  ]
+}

@@ -124,7 +124,7 @@ fun ReaderScreen(
     }
     val expressionIsFresh = isFreshSignal(vitals.isSensing, vitals.expressionUpdatedAtMs, nowMs)
     val liveExpression = if (expressionIsFresh && adaptiveEnabled) vitals.expression else null
-    val offeredTrail = lightTrailFor(liveExpression)
+    val offeredTrail = lightTrailFor(liveExpression, story?.genre ?: "Fantasy")
     val screenHeight = LocalConfiguration.current.screenHeightDp.dp
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
