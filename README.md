@@ -3,10 +3,11 @@
 An **accessibility-first interactive storytelling app** powered by human-responsive signals using the [Presage SmartSpectra SDK](https://smartspectra.presagetech.com/).
 
 Read a branching story and choose what happens next. Camera sensing is optional:
-when enabled, a small lantern indicator changes colour with the expression label
-reported by SmartSpectra. Expression labels are estimates, not a determination
-of a person's feelings. Pulse, breathing and HRV may be unavailable; the app does
-not currently change story choices or pacing based on those readings.
+when enabled, a lantern changes colour and offers a fictional side passage based
+on a fresh expression label reported by SmartSpectra. The reader decides whether
+to explore that passage; each passage offers its own choices, and the main story
+remains available. Labels are estimates, not a determination of feelings. Pulse,
+breathing and HRV may be unavailable and do not currently change the story.
 
 ## Accessibility first
 
@@ -28,7 +29,7 @@ not currently change story choices or pacing based on those readings.
 2. Log in at [physiology.presagetech.com](https://physiology.presagetech.com/auth/login) and copy your API key.
 3. Paste it into the app (onboarding or Settings). Do not commit or publicly share your key. A key embedded in an APK can be extracted; do not ship a public APK with a real key baked in.
 
-Sensing requires user consent and the camera; stop it at any time. The app clears displayed measurements on stop. SDK authentication and service requests may involve Presage; review the SDK privacy and telemetry documentation before making further data-handling claims. Settings, including an entered API key, are stored in Android DataStore.
+Sensing requires user consent and the camera; stop it at any time. The app clears displayed measurements on stop. SDK diagnostic telemetry is disabled; authentication and service requests may still involve Presage. See [consent and data handling](CONSENT_AND_DATA_HANDLING.md). Settings, including an entered API key, are stored in Android DataStore.
 
 ## Build
 

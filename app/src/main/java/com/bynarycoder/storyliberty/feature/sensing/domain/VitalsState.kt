@@ -22,6 +22,7 @@ data class VitalsState(
     val hrvRmssdMs: Double? = null,
     val eda: Double? = null,
     val expression: String? = null,
+    val expressionUpdatedAtMs: Long? = null,
     val validationHint: String = "",
     val isSensing: Boolean = false,
     val isBusy: Boolean = false,

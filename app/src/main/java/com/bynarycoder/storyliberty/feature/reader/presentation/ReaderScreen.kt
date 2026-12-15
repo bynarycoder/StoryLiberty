@@ -1,5 +1,6 @@
 package com.bynarycoder.storyliberty.feature.reader.presentation
 
+import android.os.SystemClock
 import android.Manifest
 import android.content.pm.PackageManager
 import android.speech.tts.TextToSpeech
@@ -48,10 +49,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
+import com.bynarycoder.storyliberty.feature.reader.domain.LightTrail
+import com.bynarycoder.storyliberty.feature.reader.domain.isFreshSignal
+import com.bynarycoder.storyliberty.feature.reader.domain.lightTrailFor
 import com.bynarycoder.storyliberty.feature.reader.domain.LanternAppearance
 import com.bynarycoder.storyliberty.feature.reader.domain.lanternAppearance
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.lifecycle.Lifecycle
@@ -105,6 +110,20 @@ fun ReaderScreen(
         }
     }
     var showSignalDetails by remember { mutableStateOf(false) }
+    var expandedCamera by remember { mutableStateOf(false) }
+    var selectedTrail by remember { mutableStateOf<LightTrail?>(null) }
+    var trailResult by remember { mutableStateOf<String?>(null) }
+    var nowMs by remember { mutableStateOf(SystemClock.elapsedRealtime()) }
+    LaunchedEffect(vitals.isSensing) {
+        while (vitals.isSensing) {
+            nowMs = SystemClock.elapsedRealtime()
+            delay(1000)
+        }
+    }
+    val expressionIsFresh = isFreshSignal(vitals.isSensing, vitals.expressionUpdatedAtMs, nowMs)
+    val liveExpression = if (expressionIsFresh && adaptiveEnabled) vitals.expression else null
+    val offeredTrail = lightTrailFor(liveExpression)
+    val screenHeight = LocalConfiguration.current.screenHeightDp.dp
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_PAUSE) vitalsManager.stopInBackground()
@@ -125,9 +144,10 @@ fun ReaderScreen(
         vitalsManager.bind(lifecycleOwner)
     }
 
-    // Text-to-speech for read-aloud accessibility.
-    val tts = remember {
-        TextToSpeech(context) { /* initialised async; speak() guards on ready */ }
+    // Read the currently displayed passage once the Android TTS engine is ready.
+    var ttsReady by remember { mutableStateOf(false) }
+    val tts = remember(context) {
+        TextToSpeech(context) { status -> ttsReady = status == TextToSpeech.SUCCESS }
     }
     DisposableEffect(tts) { onDispose { tts.stop(); tts.shutdown() } }
 
@@ -166,11 +186,24 @@ fun ReaderScreen(
     // Force recomposition when the node changes.
     val node = engine.currentNode
     @Suppress("UNUSED_EXPRESSION") nodeTick
+    val spokenPassage = selectedTrail?.let { trailResult ?: it.opening } ?: node?.text.orEmpty()
+    LaunchedEffect(spokenPassage, readAloud, ttsReady) {
+        if (readAloud && ttsReady && spokenPassage.isNotBlank()) {
+            tts.speak(spokenPassage, TextToSpeech.QUEUE_FLUSH, null, "story")
+        } else if (!readAloud) tts.stop()
+    }
 
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(story.title) },
+                title = { Text(story.title, maxLines = 1) },
+                actions = {
+                    if (vitals.isSensing) {
+                        TextButton(onClick = { scope.launch { vitalsManager.stop() } }, enabled = !vitals.isBusy) {
+                            Text("Stop camera")
+                        }
+                    }
+                },
                 navigationIcon = {
                     IconButton(
                         onClick = onExit,
@@ -189,23 +222,26 @@ fun ReaderScreen(
                 .padding(16.dp)
                 .verticalScroll(rememberScrollState()),
         ) {
-            // Keep the camera preview small so the story remains readable.
             if (vitals.isSensing) {
+                Text("CAMERA ON · LIVE SIGNAL", style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.primary)
+                Spacer(Modifier.height(8.dp))
+                AndroidView(
+                    factory = { previewView },
+                    modifier = if (expandedCamera) Modifier.fillMaxWidth().height(screenHeight * 0.75f)
+                        else Modifier.width(96.dp).height(112.dp),
+                )
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    AndroidView(
-                        factory = { previewView },
-                        modifier = Modifier.width(96.dp).height(112.dp),
-                    )
-                    Spacer(Modifier.width(16.dp))
-                    Column(Modifier.weight(1f)) {
-                        ExpressionLantern(vitals.expression, adaptiveEnabled)
-                        TextButton(onClick = { showSignalDetails = !showSignalDetails }) {
-                            Text(if (showSignalDetails) "Hide signal details" else "Show signal details")
-                        }
+                    TextButton(onClick = { expandedCamera = !expandedCamera }) {
+                        Text(if (expandedCamera) "Make camera smaller" else "Expand camera")
+                    }
+                    TextButton(onClick = { showSignalDetails = !showSignalDetails }) {
+                        Text(if (showSignalDetails) "Hide signals" else "Show signals")
                     }
                 }
-                if (showSignalDetails) VitalsStrip(vitals)
-                Text("Keep your face evenly lit and hold still. Pulse and breathing may take longer to appear.", style = MaterialTheme.typography.bodySmall)
+                ExpressionLantern(liveExpression, adaptiveEnabled)
+                if (showSignalDetails) VitalsStrip(vitals, expressionIsFresh)
+                Text("For pulse and breathing, use steady, even light and hold still. Readings may take time or remain unavailable.", style = MaterialTheme.typography.bodySmall)
             }
 
             // Sensing toggle.
@@ -247,54 +283,61 @@ fun ReaderScreen(
                 Text(message, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
             }
 
-            // Story text.
             val textStyle = if (largeText) MaterialTheme.typography.headlineSmall
-            else MaterialTheme.typography.bodyLarge
-            Column(modifier = Modifier.fillMaxWidth()) {
-                Text(
-                    text = node?.text.orEmpty(),
-                    style = textStyle,
-                    color = MaterialTheme.colorScheme.onBackground,
-                )
-            }
-            Spacer(Modifier.height(16.dp))
-
-            // Choices / ending.
-            if (engine.isAtEnd) {
-                Text(
-                    text = stringResource(R.string.reader_the_end),
-                    style = MaterialTheme.typography.headlineSmall,
-                    color = MaterialTheme.colorScheme.onBackground,
-                )
+                else MaterialTheme.typography.bodyLarge
+            val activeTrail = selectedTrail
+            if (activeTrail != null) {
+                Text("THE LANTERN'S PATH", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+                Spacer(Modifier.height(8.dp))
+                Text(activeTrail.title, style = MaterialTheme.typography.headlineSmall)
                 Spacer(Modifier.height(12.dp))
-                Button(
-                    onClick = { engine.restart(); nodeTick++ },
-                    modifier = Modifier.fillMaxWidth(),
-                ) { Text(stringResource(R.string.reader_restart)) }
-                TextButton(
-                    onClick = onExit,
-                    modifier = Modifier.fillMaxWidth(),
-                ) { Text(stringResource(R.string.reader_back_to_library)) }
-            } else {
-                node?.choices?.forEach { choice ->
-                    Button(
-                        onClick = {
-                            if (readAloud) tts.speak(node.text, TextToSpeech.QUEUE_FLUSH, null, "story")
-                            engine.choose(choice.next)
-                            nodeTick++
-                        },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(vertical = 4.dp),
-                    ) {
-                        Text(choice.text)
+                Text(trailResult ?: activeTrail.opening, style = textStyle)
+                Spacer(Modifier.height(16.dp))
+                if (trailResult == null) {
+                    Button(onClick = { trailResult = activeTrail.firstResult }, modifier = Modifier.fillMaxWidth()) {
+                        Text(activeTrail.firstChoice)
+                    }
+                    OutlinedButton(onClick = { trailResult = activeTrail.secondResult }, modifier = Modifier.fillMaxWidth()) {
+                        Text(activeTrail.secondChoice)
                     }
                 }
-                if (engine.history.isNotEmpty()) {
-                    TextButton(
-                        onClick = { if (engine.goBack()) nodeTick++ },
-                        modifier = Modifier.fillMaxWidth(),
-                    ) { Text("Go back") }
+                TextButton(onClick = { selectedTrail = null; trailResult = null }, modifier = Modifier.fillMaxWidth()) {
+                    Text("Return to the story")
+                }
+            } else {
+                Text(node?.text.orEmpty(), style = textStyle, color = MaterialTheme.colorScheme.onBackground)
+                Spacer(Modifier.height(16.dp))
+                if (offeredTrail != null) {
+                    Text("Your lantern reveals: ${offeredTrail.title}", style = MaterialTheme.typography.titleMedium)
+                    Text("A live expression estimate opens this optional passage. Your main story choices stay yours.", style = MaterialTheme.typography.bodySmall)
+                    OutlinedButton(onClick = { selectedTrail = offeredTrail; trailResult = null }, modifier = Modifier.fillMaxWidth()) {
+                        Text("Explore ${offeredTrail.title}")
+                    }
+                    Spacer(Modifier.height(12.dp))
+                } else if (vitals.isSensing && adaptiveEnabled) {
+                    Text("Waiting for a fresh expression signal to reveal a lantern path. You can continue the story meanwhile.", style = MaterialTheme.typography.bodySmall)
+                }
+
+                if (engine.isAtEnd) {
+                    Text(stringResource(R.string.reader_the_end), style = MaterialTheme.typography.headlineSmall)
+                    Button(onClick = { engine.restart(); nodeTick++ }, modifier = Modifier.fillMaxWidth()) {
+                        Text(stringResource(R.string.reader_restart))
+                    }
+                    TextButton(onClick = onExit, modifier = Modifier.fillMaxWidth()) {
+                        Text(stringResource(R.string.reader_back_to_library))
+                    }
+                } else {
+                    node?.choices?.forEach { choice ->
+                        Button(onClick = { engine.choose(choice.next); nodeTick++ },
+                            modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+                            Text(choice.text)
+                        }
+                    }
+                    if (engine.history.isNotEmpty()) {
+                        TextButton(onClick = { if (engine.goBack()) nodeTick++ }, modifier = Modifier.fillMaxWidth()) {
+                            Text("Go back")
+                        }
+                    }
                 }
             }
         }
@@ -305,7 +348,7 @@ fun ReaderScreen(
         AlertDialog(
             onDismissRequest = { showPermissionDialog = false },
             title = { Text("Camera access") },
-            text = { Text("Sensing uses your front camera to estimate expressions, pulse and breathing through SmartSpectra. Estimates may be unavailable or inaccurate. You can stop at any time, or read without sensing. SmartSpectra may communicate with Presage for authentication and SDK services.") },
+            text = { Text("Sensing uses your front camera to estimate expressions, pulse and breathing with SmartSpectra. Expression estimates can reveal optional story paths; they do not determine your feelings. Estimates may be wrong or unavailable. Stop anytime or read without sensing. The app does not save camera video or signal history. SDK diagnostic telemetry is disabled; Presage services may still receive authentication and usage requests. Your API key is saved in app settings.") },
             confirmButton = {
                 TextButton(
                     onClick = {
@@ -324,7 +367,7 @@ fun ReaderScreen(
 }
 
 @Composable
-private fun VitalsStrip(vitals: com.bynarycoder.storyliberty.feature.sensing.domain.VitalsState) {
+private fun VitalsStrip(vitals: com.bynarycoder.storyliberty.feature.sensing.domain.VitalsState, expressionIsFresh: Boolean) {
     Column(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
         Text(stringResource(R.string.reader_vitals_title), style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.primary)
@@ -334,7 +377,7 @@ private fun VitalsStrip(vitals: com.bynarycoder.storyliberty.feature.sensing.dom
             Text("${stringResource(R.string.reader_pulse)}: ${vitals.pulseBpm?.let { "$it ${stringResource(R.string.reader_bpm)}" } ?: "—"}", style = MaterialTheme.typography.bodyMedium)
             Text("${stringResource(R.string.reader_breathing)}: ${vitals.breathingBpm?.let { "$it ${stringResource(R.string.reader_bpm)}" } ?: "—"}", style = MaterialTheme.typography.bodyMedium)
             Text("${stringResource(R.string.reader_hrv)}: ${vitals.hrvRmssdMs?.let { "${it.toInt()} ${stringResource(R.string.reader_ms)}" } ?: "—"}", style = MaterialTheme.typography.bodyMedium)
-            Text("${stringResource(R.string.reader_expression)}: ${vitals.expression ?: "—"}", style = MaterialTheme.typography.bodyMedium)
+            Text("${stringResource(R.string.reader_expression)}: ${if (expressionIsFresh) vitals.expression ?: "—" else "waiting"}", style = MaterialTheme.typography.bodyMedium)
         }
     }
 }

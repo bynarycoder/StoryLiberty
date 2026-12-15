@@ -50,5 +50,5 @@
     <string name="settings_reduced_motion">Reduced motion</string>
     <string name="settings_reduced_motion_desc">Minimise animations and transitions</string>
     <string name="settings_adaptive">Adaptive storytelling</string>
-    <string name="settings_adaptive_desc">Let detected expressions change the lantern display</string>
+    <string name="settings_adaptive_desc">Let live expression estimates reveal optional story paths</string>
 </resources>

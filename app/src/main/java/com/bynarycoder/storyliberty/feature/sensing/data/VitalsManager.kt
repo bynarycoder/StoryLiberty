@@ -1,6 +1,7 @@
 package com.bynarycoder.storyliberty.feature.sensing.data
 
 import android.content.Context
+import android.os.SystemClock
 import com.bynarycoder.storyliberty.feature.sensing.domain.VitalsState
 import androidx.lifecycle.LifecycleOwner
 import com.presagetech.smartspectra.ProcessingStatus
@@ -35,6 +36,7 @@ class VitalsManager(private val context: Context) {
     private val _state = MutableStateFlow(VitalsState())
     val state: StateFlow<VitalsState> = _state.asStateFlow()
 
+    private var lastExpressionTimestamp = 0L
     private var boundOwner: LifecycleOwner? = null
     private val sessionLock = Mutex()
     private val sessionScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
@@ -43,6 +45,7 @@ class VitalsManager(private val context: Context) {
     fun configure(apiKey: String) {
         sdk.config.apiKey = apiKey
         sdk.config.imageOutputEnabled = false
+        sdk.config.enableTelemetry = false
         sdk.config.requestedMetrics =
             SmartSpectraConfig.breathingMetrics +
                 SmartSpectraConfig.cardioMetrics +
@@ -108,7 +111,12 @@ class VitalsManager(private val context: Context) {
                     val top = expression?.scoresList
                         ?.filter { it.confidence > 0f }
                         ?.maxByOrNull { it.confidence }
-                    top?.type?.expressionName()?.let { next = next.copy(expression = it) }
+                    if (expression != null && expression.timestamp > lastExpressionTimestamp) {
+                        lastExpressionTimestamp = expression.timestamp
+                        top?.type?.expressionName()?.let {
+                            next = next.copy(expression = it, expressionUpdatedAtMs = SystemClock.elapsedRealtime())
+                        }
+                    }
                 }
                 next
             }
@@ -117,6 +125,7 @@ class VitalsManager(private val context: Context) {
 
     suspend fun start(apiKey: String) = sessionLock.withLock {
         _state.value = VitalsState(isBusy = true)
+        lastExpressionTimestamp = 0L
         try {
             // The SDK requires cleanup after a failed session before starting again.
             if (sdk.processingStatus.value == ProcessingStatus.ERROR) sdk.stop()
