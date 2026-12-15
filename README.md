@@ -2,17 +2,17 @@
 
 An **accessibility-first interactive storytelling app** powered by human-responsive signals using the [Presage SmartSpectra SDK](https://smartspectra.presagetech.com/).
 
-While you read a branching story, the front camera gently senses your **pulse, breathing, HRV, EDA and facial expression** (on-device, only with your permission). The story responds to your body:
-
-- **Pulse elevated** → pacing slows, a guided **breathing pause** is offered, gentle choices are emphasised.
-- **Calm** → the story flows at a natural, slightly brighter pace.
-- **No signal** → the story simply reads like a normal book. Sensing is always optional.
+Read a branching story and choose what happens next. Camera sensing is optional:
+when enabled, a small lantern indicator changes colour with the expression label
+reported by SmartSpectra. Expression labels are estimates, not a determination
+of a person's feelings. Pulse, breathing and HRV may be unavailable; the app does
+not currently change story choices or pacing based on those readings.
 
 ## Accessibility first
 
 - Large-text option, high-contrast theme, reduced-motion option.
-- Optional **read-aloud** (text-to-speech) for every story page.
-- TalkBack-friendly semantics, large touch targets, no time pressure.
+- Experimental **read-aloud** (text-to-speech); needs further device testing.
+- Some TalkBack labels and large controls; accessibility testing is still needed.
 - Works fully without the camera — sensing is an enhancement, never a requirement.
 
 ## Tech
@@ -26,11 +26,9 @@ While you read a branching story, the front camera gently senses your **pulse, b
 
 1. Register at the [Presage Developer Portal](https://physiology.presagetech.com/auth/register).
 2. Log in at [physiology.presagetech.com](https://physiology.presagetech.com/auth/login) and copy your API key.
-3. Paste it in the app (onboarding or Settings), **or** bake it into the build:
-   - Locally: `./gradlew assembleDebug -PSMARTSPECTRA_API_KEY=your_key`
-   - CI: add a `SMARTSPECTRA_API_KEY` repository secret (see `.github/workflows/build-apk.yml`).
+3. Paste it into the app (onboarding or Settings). Do not commit or publicly share your key. A key embedded in an APK can be extracted; do not ship a public APK with a real key baked in.
 
-> Never commit a real API key to git.
+Sensing requires user consent and the camera; stop it at any time. The app clears displayed measurements on stop. SDK authentication and service requests may involve Presage; review the SDK privacy and telemetry documentation before making further data-handling claims. Settings, including an entered API key, are stored in Android DataStore.
 
 ## Build
 
@@ -45,11 +43,22 @@ Or just push to `main` — GitHub Actions builds the debug APK and uploads it as
 
 ```
 app/src/main/java/com/bynarycoder/storyliberty/
-├── data/        Story models, JSON repository, DataStore settings
-├── vitals/      SmartSpectra wrapper (VitalsManager) + VitalsState
-├── story/       StoryEngine (branching) + AdaptiveEngine (vitals -> pacing)
-└── ui/          Compose screens: onboarding, library, reader, settings, theme
+├── app/navigation/        Navigation and application wiring
+├── core/design/           Shared Compose theme
+└── feature/
+    ├── story/domain/      Story models, engine, repository contract
+    ├── story/data/        JSON asset repository
+    ├── reader/            Expression-to-lantern logic and reader UI
+    ├── library/           Library UI
+    ├── sensing/           Signal models and SmartSpectra adapter
+    ├── settings/          DataStore adapter and settings UI
+    └── onboarding/        Welcome UI
 ```
+This is a feature-first refactor in a single Android module, not a complete
+multi-module clean-architecture implementation. Some UI still depends directly
+on Android and data-layer classes; further interface and ViewModel extraction
+is needed. Unit tests cover story navigation and expression mapping.
+
 
 ## Adding a story
 
@@ -60,6 +69,4 @@ choices is an ending.
 
 ## Disclaimer
 
-SmartSpectra metrics are for general wellness and informational purposes only.
-They have not been cleared by the FDA and must not be used for medical
-diagnosis or treatment.
+Estimates may be inaccurate or unavailable. This prototype must not be used for medical diagnosis, treatment, or decisions.

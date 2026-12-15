@@ -1,6 +1,10 @@
-package com.bynarycoder.storyliberty.data
+package com.bynarycoder.storyliberty.feature.story.data
 
 import android.content.Context
+import com.bynarycoder.storyliberty.feature.story.domain.Story
+import com.bynarycoder.storyliberty.feature.story.domain.StoryNode
+import com.bynarycoder.storyliberty.feature.story.domain.StoryChoice
+import com.bynarycoder.storyliberty.feature.story.domain.StoryRepository
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -8,17 +12,17 @@ import org.json.JSONObject
  * Loads [Story] definitions from bundled JSON assets in `assets/stories/`.
  * Uses org.json (built into Android) to avoid an extra serialization dependency.
  */
-class StoryRepository(private val context: Context) {
+class AssetStoryRepository(private val context: Context) : StoryRepository {
 
     fun listStoryIds(): List<String> =
         context.assets.list("stories")?.filter { it.endsWith(".json") } ?: emptyList()
 
-    fun loadStory(id: String): Story? {
+    override fun loadStory(id: String): Story? {
         val json = context.assets.open("stories/$id").bufferedReader().use { it.readText() }
         return parseStory(JSONObject(json))
     }
 
-    fun loadAll(): List<Story> = listStoryIds().mapNotNull { loadStory(it) }
+    override fun loadAll(): List<Story> = listStoryIds().mapNotNull { loadStory(it) }
 
     private fun parseStory(obj: JSONObject): Story {
         val nodes = mutableListOf<StoryNode>()

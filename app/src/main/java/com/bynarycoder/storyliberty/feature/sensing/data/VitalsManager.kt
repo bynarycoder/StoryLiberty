@@ -1,6 +1,7 @@
-package com.bynarycoder.storyliberty.vitals
+package com.bynarycoder.storyliberty.feature.sensing.data
 
 import android.content.Context
+import com.bynarycoder.storyliberty.feature.sensing.domain.VitalsState
 import androidx.lifecycle.LifecycleOwner
 import com.presagetech.smartspectra.ProcessingStatus
 import com.presagetech.smartspectra.SmartSpectraConfig

@@ -1,4 +1,4 @@
-package com.bynarycoder.storyliberty.ui.onboarding
+package com.bynarycoder.storyliberty.feature.onboarding.presentation
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -24,7 +24,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.bynarycoder.storyliberty.R
-import com.bynarycoder.storyliberty.data.SettingsRepository
+import com.bynarycoder.storyliberty.feature.settings.data.SettingsRepository
 import kotlinx.coroutines.launch
 
 @Composable

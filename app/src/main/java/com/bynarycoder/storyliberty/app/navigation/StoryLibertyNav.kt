@@ -1,5 +1,6 @@
-package com.bynarycoder.storyliberty.ui
+package com.bynarycoder.storyliberty.app.navigation
 
+import com.bynarycoder.storyliberty.feature.story.domain.StoryRepository
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -8,12 +9,12 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
-import com.bynarycoder.storyliberty.data.SettingsRepository
-import com.bynarycoder.storyliberty.ui.library.LibraryScreen
-import com.bynarycoder.storyliberty.ui.onboarding.OnboardingScreen
-import com.bynarycoder.storyliberty.ui.reader.ReaderScreen
-import com.bynarycoder.storyliberty.ui.settings.SettingsScreen
-import com.bynarycoder.storyliberty.vitals.VitalsManager
+import com.bynarycoder.storyliberty.feature.settings.data.SettingsRepository
+import com.bynarycoder.storyliberty.feature.library.presentation.LibraryScreen
+import com.bynarycoder.storyliberty.feature.onboarding.presentation.OnboardingScreen
+import com.bynarycoder.storyliberty.feature.reader.presentation.ReaderScreen
+import com.bynarycoder.storyliberty.feature.settings.presentation.SettingsScreen
+import com.bynarycoder.storyliberty.feature.sensing.data.VitalsManager
 
 object Routes {
     const val ONBOARDING = "onboarding"
@@ -28,6 +29,7 @@ object Routes {
 fun StoryLibertyNav(
     settings: SettingsRepository,
     vitalsManager: VitalsManager,
+    stories: StoryRepository,
 ) {
     val navController = rememberNavController()
     val onboardingDone by settings.onboardingDone.collectAsState(initial = false)
@@ -46,7 +48,7 @@ fun StoryLibertyNav(
         }
         composable(Routes.LIBRARY) {
             LibraryScreen(
-                settings = settings,
+                stories = stories,
                 onOpenStory = { storyId ->
                     navController.navigate(Routes.reader(storyId))
                 },
@@ -59,6 +61,7 @@ fun StoryLibertyNav(
         ) { backStackEntry ->
             ReaderScreen(
                 storyId = backStackEntry.arguments?.getString("storyId").orEmpty(),
+                stories = stories,
                 settings = settings,
                 vitalsManager = vitalsManager,
                 onExit = { navController.popBackStack() },

@@ -1,4 +1,4 @@
-package com.bynarycoder.storyliberty.ui.library
+package com.bynarycoder.storyliberty.feature.library.presentation
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -35,15 +35,14 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.bynarycoder.storyliberty.R
-import com.bynarycoder.storyliberty.data.SettingsRepository
-import com.bynarycoder.storyliberty.data.Story
-import com.bynarycoder.storyliberty.data.StoryRepository
+import com.bynarycoder.storyliberty.feature.settings.data.SettingsRepository
+import com.bynarycoder.storyliberty.feature.story.domain.Story
+import com.bynarycoder.storyliberty.feature.story.domain.StoryRepository
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun LibraryScreen(settings: SettingsRepository, onOpenStory: (String) -> Unit, onOpenSettings: () -> Unit) {
-    val context = LocalContext.current
-    val result = remember { runCatching { StoryRepository(context).loadAll() } }
+fun LibraryScreen(stories: StoryRepository, onOpenStory: (String) -> Unit, onOpenSettings: () -> Unit) {
+    val result = remember(stories) { runCatching { stories.loadAll() } }
     Scaffold(topBar = {
         TopAppBar(title = { Text(stringResource(R.string.library_title)) }, actions = {
             IconButton(onClick = onOpenSettings) { Icon(Icons.Filled.Settings, contentDescription = "Settings") }

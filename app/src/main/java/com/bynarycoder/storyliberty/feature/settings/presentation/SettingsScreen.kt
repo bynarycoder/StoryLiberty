@@ -1,4 +1,4 @@
-package com.bynarycoder.storyliberty.ui.settings
+package com.bynarycoder.storyliberty.feature.settings.presentation
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -35,7 +35,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.bynarycoder.storyliberty.R
-import com.bynarycoder.storyliberty.data.SettingsRepository
+import com.bynarycoder.storyliberty.feature.settings.data.SettingsRepository
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)

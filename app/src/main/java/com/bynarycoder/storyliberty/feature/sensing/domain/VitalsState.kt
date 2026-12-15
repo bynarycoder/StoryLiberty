@@ -1,4 +1,4 @@
-package com.bynarycoder.storyliberty.vitals
+package com.bynarycoder.storyliberty.feature.sensing.domain
 
 /** High-level physiological state derived from the raw SmartSpectra vitals. */
 enum class Arousal {

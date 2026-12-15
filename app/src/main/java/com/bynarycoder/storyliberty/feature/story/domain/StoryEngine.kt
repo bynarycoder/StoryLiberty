@@ -1,7 +1,7 @@
-package com.bynarycoder.storyliberty.story
+package com.bynarycoder.storyliberty.feature.story.domain
 
-import com.bynarycoder.storyliberty.data.Story
-import com.bynarycoder.storyliberty.data.StoryNode
+import com.bynarycoder.storyliberty.feature.story.domain.Story
+import com.bynarycoder.storyliberty.feature.story.domain.StoryNode
 
 /**
  * Walks a branching [Story] one node at a time, keeping a history so the

@@ -1,4 +1,4 @@
-package com.bynarycoder.storyliberty.data
+package com.bynarycoder.storyliberty.feature.settings.data
 
 import android.content.Context
 import androidx.datastore.preferences.core.booleanPreferencesKey

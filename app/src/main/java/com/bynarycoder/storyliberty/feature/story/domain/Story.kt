@@ -1,4 +1,4 @@
-package com.bynarycoder.storyliberty.data
+package com.bynarycoder.storyliberty.feature.story.domain
 
 /**
  * A branching interactive story, loaded from a JSON asset.

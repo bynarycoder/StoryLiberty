@@ -1,4 +1,4 @@
-package com.bynarycoder.storyliberty.ui.theme
+package com.bynarycoder.storyliberty.core.design
 
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme

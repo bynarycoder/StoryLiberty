@@ -1,7 +1,7 @@
-package com.bynarycoder.storyliberty.story
+package com.bynarycoder.storyliberty.feature.sensing.domain
 
-import com.bynarycoder.storyliberty.vitals.Arousal
-import com.bynarycoder.storyliberty.vitals.VitalsState
+import com.bynarycoder.storyliberty.feature.sensing.domain.Arousal
+import com.bynarycoder.storyliberty.feature.sensing.domain.VitalsState
 
 /** How the story should present itself right now, given the reader's vitals. */
 data class Adaptation(

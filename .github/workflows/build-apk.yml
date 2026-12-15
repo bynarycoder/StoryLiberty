@@ -33,7 +33,7 @@ jobs:
           # Optional: set a SMARTSPECTRA_API_KEY repo secret to bake a key into
           # the build. Users can also paste their key in the app's Settings.
           SMARTSPECTRA_API_KEY: ${{ secrets.SMARTSPECTRA_API_KEY }}
-        run: ./gradlew assembleDebug --stacktrace
+        run: ./gradlew testDebugUnitTest assembleDebug --stacktrace
 
       - name: Upload APK
         uses: actions/upload-artifact@v4

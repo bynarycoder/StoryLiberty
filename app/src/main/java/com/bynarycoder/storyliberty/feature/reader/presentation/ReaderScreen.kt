@@ -1,4 +1,4 @@
-package com.bynarycoder.storyliberty.ui.reader
+package com.bynarycoder.storyliberty.feature.reader.presentation
 
 import android.Manifest
 import android.content.pm.PackageManager
@@ -47,6 +47,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.Color
+import com.bynarycoder.storyliberty.feature.reader.domain.LanternAppearance
+import com.bynarycoder.storyliberty.feature.reader.domain.lanternAppearance
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -61,12 +64,12 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
 import com.bynarycoder.storyliberty.BuildConfig
 import com.bynarycoder.storyliberty.R
-import com.bynarycoder.storyliberty.data.SettingsRepository
-import com.bynarycoder.storyliberty.data.StoryRepository
-import com.bynarycoder.storyliberty.story.AdaptiveEngine
-import com.bynarycoder.storyliberty.story.StoryEngine
-import com.bynarycoder.storyliberty.vitals.Arousal
-import com.bynarycoder.storyliberty.vitals.VitalsManager
+import com.bynarycoder.storyliberty.feature.settings.data.SettingsRepository
+import com.bynarycoder.storyliberty.feature.story.domain.StoryRepository
+import com.bynarycoder.storyliberty.feature.sensing.domain.AdaptiveEngine
+import com.bynarycoder.storyliberty.feature.story.domain.StoryEngine
+import com.bynarycoder.storyliberty.feature.sensing.domain.Arousal
+import com.bynarycoder.storyliberty.feature.sensing.data.VitalsManager
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -74,6 +77,7 @@ import kotlinx.coroutines.launch
 @Composable
 fun ReaderScreen(
     storyId: String,
+    stories: StoryRepository,
     settings: SettingsRepository,
     vitalsManager: VitalsManager,
     onExit: () -> Unit,
@@ -82,7 +86,7 @@ fun ReaderScreen(
     val lifecycleOwner = LocalLifecycleOwner.current
     val scope = rememberCoroutineScope()
 
-    val story = remember(storyId) { StoryRepository(context).loadStory(storyId) }
+    val story = remember(storyId, stories) { runCatching { stories.loadStory(storyId) }.getOrNull() }
     val engine = remember(story) { story?.let { StoryEngine(it) } }
     var nodeTick by remember { mutableIntStateOf(0) } // re-render on navigation
 
@@ -320,7 +324,7 @@ fun ReaderScreen(
 }
 
 @Composable
-private fun VitalsStrip(vitals: com.bynarycoder.storyliberty.vitals.VitalsState) {
+private fun VitalsStrip(vitals: com.bynarycoder.storyliberty.feature.sensing.domain.VitalsState) {
     Column(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
         Text(stringResource(R.string.reader_vitals_title), style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.primary)
@@ -337,11 +341,19 @@ private fun VitalsStrip(vitals: com.bynarycoder.storyliberty.vitals.VitalsState)
 
 @Composable
 private fun ExpressionLantern(expression: String?, enabled: Boolean) {
-    val color = when {
-        !enabled || expression == null -> MaterialTheme.colorScheme.outline
-        expression == "Happy" -> MaterialTheme.colorScheme.primary
-        expression == "Neutral" -> MaterialTheme.colorScheme.tertiary
-        else -> MaterialTheme.colorScheme.secondary
+    val appearance = lanternAppearance(expression, enabled)
+    val color = when (appearance) {
+        LanternAppearance.OFF -> Color(0xFF777777)
+        LanternAppearance.WAITING -> Color(0xFF777777)
+        LanternAppearance.HAPPY -> Color(0xFFFFC107)
+        LanternAppearance.NEUTRAL -> Color(0xFF3F73C2)
+        LanternAppearance.SAD -> Color(0xFF8E4CBC)
+        LanternAppearance.SURPRISE -> Color(0xFFE9601B)
+        LanternAppearance.ANGRY -> Color(0xFFBF3030)
+        LanternAppearance.FEAR -> Color(0xFF007F80)
+        LanternAppearance.DISGUST -> Color(0xFF517D27)
+        LanternAppearance.CONTEMPT -> Color(0xFFB1387A)
+        LanternAppearance.OTHER -> Color(0xFF687484)
     }
     Row(verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.size(32.dp).background(color, CircleShape))
