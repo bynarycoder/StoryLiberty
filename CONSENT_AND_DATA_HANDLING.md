@@ -7,8 +7,8 @@ until the reader chooses Start sensing and confirms the disclosure. Stop camera
 ends the session; reading continues without sensing. Sensing is also stopped
 when the reader leaves the screen or the app is paused.
 
-The Android app asks SmartSpectra for expressions, pulse, breathing and other
-metrics. It uses recent expression estimates to offer optional fictional side
+The Android app asks SmartSpectra for expression estimates plus the breathing
+and cardio metric bundles (including pulse and HRV). It uses recent expression estimates to offer optional fictional side
 passages. Expression samples older than 10 seconds are treated as unavailable.
 The reader chooses whether to enter a passage and controls all story choices.
 Pulse and breathing can be unavailable; the app does not substitute values.

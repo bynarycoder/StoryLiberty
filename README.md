@@ -8,6 +8,10 @@ on a fresh expression label reported by SmartSpectra. The reader decides whether
 to explore that passage; each passage offers its own choices, and the main story
 remains available. Labels are estimates, not a determination of feelings. Pulse,
 breathing and HRV may be unavailable and do not currently change the story.
+The signals panel shows the latest valid SDK estimates, their SDK stability flag,
+and a waiting/paused state when no current value is available. It does not invent
+values or guarantee accuracy; actual reliability depends on lighting, framing,
+device performance and the SDK.
 
 ## Accessibility first
 

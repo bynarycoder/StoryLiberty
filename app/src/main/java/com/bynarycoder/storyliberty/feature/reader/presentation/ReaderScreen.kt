@@ -51,6 +51,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
+import com.bynarycoder.storyliberty.feature.sensing.domain.SignalQuality
+import com.bynarycoder.storyliberty.feature.sensing.domain.signalQuality
 import com.bynarycoder.storyliberty.feature.reader.domain.LightTrail
 import com.bynarycoder.storyliberty.feature.reader.domain.isFreshSignal
 import com.bynarycoder.storyliberty.feature.reader.domain.lightTrailFor
@@ -111,7 +113,7 @@ fun ReaderScreen(
             contentDescription = "Live camera preview"
         }
     }
-    var showSignalDetails by remember { mutableStateOf(false) }
+    var showSignalDetails by remember { mutableStateOf(true) }
     var expandedCamera by remember { mutableStateOf(false) }
     var selectedTrail by remember { mutableStateOf<LightTrail?>(null) }
     var trailResult by remember { mutableStateOf<String?>(null) }
@@ -122,7 +124,7 @@ fun ReaderScreen(
             delay(1000)
         }
     }
-    val expressionIsFresh = isFreshSignal(vitals.isSensing, vitals.expressionUpdatedAtMs, nowMs)
+    val expressionIsFresh = vitals.isSensing && signalQuality(vitals.expressionUpdatedAtMs, vitals.expressionStable, nowMs, 10_000) in listOf(SignalQuality.ESTIMATE, SignalQuality.SDK_STABLE)
     val liveExpression = if (expressionIsFresh && adaptiveEnabled) vitals.expression else null
     val offeredTrail = lightTrailFor(liveExpression, story?.genre ?: "Fantasy")
     val screenHeight = LocalConfiguration.current.screenHeightDp.dp
@@ -248,8 +250,8 @@ fun ReaderScreen(
                     }
                 }
                 ExpressionLantern(liveExpression, adaptiveEnabled)
-                if (showSignalDetails) VitalsStrip(vitals, expressionIsFresh)
-                Text("For pulse and breathing, use steady, even light and hold still. Readings may take time or remain unavailable.", style = MaterialTheme.typography.bodySmall)
+                if (showSignalDetails) VitalsStrip(vitals, nowMs)
+                Text("Face a steady light, hold your phone still, and keep your face and upper chest in view. Readings can take time or be unavailable.", style = MaterialTheme.typography.bodySmall)
             }
 
             // Sensing toggle.
@@ -398,18 +400,35 @@ fun ReaderScreen(
 }
 
 @Composable
-private fun VitalsStrip(vitals: com.bynarycoder.storyliberty.feature.sensing.domain.VitalsState, expressionIsFresh: Boolean) {
+private fun VitalsStrip(vitals: com.bynarycoder.storyliberty.feature.sensing.domain.VitalsState, nowMs: Long) {
+    val pulseQuality = signalQuality(vitals.pulseUpdatedAtMs, vitals.pulseStable, nowMs, 15_000)
+    val breathingQuality = signalQuality(vitals.breathingUpdatedAtMs, vitals.breathingStable, nowMs, 30_000)
+    // HRV comes from a longer analysis window, so it is retained longer.
+    val hrvQuality = signalQuality(vitals.hrvUpdatedAtMs, vitals.hrvStable, nowMs, 90_000)
+    val expressionQuality = signalQuality(vitals.expressionUpdatedAtMs, vitals.expressionStable, nowMs, 10_000)
+    fun fresh(quality: SignalQuality) = quality == SignalQuality.SDK_STABLE || quality == SignalQuality.ESTIMATE
     Column(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
-        Text(stringResource(R.string.reader_vitals_title), style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.primary)
-        if (!vitals.isSensing) {
-            Text("Sensing is off. You can read without it.", style = MaterialTheme.typography.bodyMedium)
-        } else {
-            Text("${stringResource(R.string.reader_pulse)}: ${vitals.pulseBpm?.let { "$it ${stringResource(R.string.reader_bpm)}" } ?: "—"}", style = MaterialTheme.typography.bodyMedium)
-            Text("${stringResource(R.string.reader_breathing)}: ${vitals.breathingBpm?.let { "$it ${stringResource(R.string.reader_bpm)}" } ?: "—"}", style = MaterialTheme.typography.bodyMedium)
-            Text("${stringResource(R.string.reader_hrv)}: ${vitals.hrvRmssdMs?.let { "${it.toInt()} ${stringResource(R.string.reader_ms)}" } ?: "—"}", style = MaterialTheme.typography.bodyMedium)
-            Text("${stringResource(R.string.reader_expression)}: ${if (expressionIsFresh) vitals.expression ?: "—" else "waiting"}", style = MaterialTheme.typography.bodyMedium)
-        }
+        Text("Live signal estimates", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
+        SignalRow("Pulse", if (fresh(pulseQuality)) vitals.pulseBpm?.let { "$it bpm" } else null, pulseQuality)
+        SignalRow("Breathing", if (fresh(breathingQuality)) vitals.breathingBpm?.let { "$it breaths/min" } else null, breathingQuality)
+        SignalRow("HRV", if (fresh(hrvQuality)) vitals.hrvRmssdMs?.let { "${it.toInt()} ms" } else null, hrvQuality)
+        val score = vitals.expressionConfidence?.let { " (score ${it.toInt()}%)" }.orEmpty()
+        SignalRow("Expression", if (fresh(expressionQuality)) vitals.expression?.let { it + score } else null, expressionQuality)
+        Text("SDK stable means its quality flag is set—not a medical guarantee. Estimates may be inaccurate.", style = MaterialTheme.typography.bodySmall)
+    }
+}
+
+@Composable
+private fun SignalRow(label: String, value: String?, quality: SignalQuality) {
+    val status = when (quality) {
+        SignalQuality.WAITING -> "Waiting for a reading"
+        SignalQuality.STALE -> "Signal paused — waiting for a new reading"
+        SignalQuality.ESTIMATE -> "Estimate · signal settling"
+        SignalQuality.SDK_STABLE -> "Estimate · SDK stable"
+    }
+    Column(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+        Text("$label: ${value ?: "—"}", style = MaterialTheme.typography.bodyMedium)
+        Text(status, style = MaterialTheme.typography.bodySmall)
     }
 }
 

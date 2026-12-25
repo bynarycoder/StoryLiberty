@@ -37,6 +37,10 @@ class VitalsManager(private val context: Context) {
     val state: StateFlow<VitalsState> = _state.asStateFlow()
 
     private var lastExpressionTimestamp = 0L
+    private var lastPulseTimestamp = 0L
+    private var lastBreathingTimestamp = 0L
+    private var lastHrvTimestamp = 0L
+    private var sessionStartUs = Long.MAX_VALUE
     private var boundOwner: LifecycleOwner? = null
     private val sessionLock = Mutex()
     private val sessionScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
@@ -49,8 +53,6 @@ class VitalsManager(private val context: Context) {
         sdk.config.requestedMetrics =
             SmartSpectraConfig.breathingMetrics +
                 SmartSpectraConfig.cardioMetrics +
-                SmartSpectraConfig.edaMetrics +
-                SmartSpectraConfig.faceMetrics +
                 listOf(MetricType.EXPRESSIONS)
     }
 
@@ -89,33 +91,42 @@ class VitalsManager(private val context: Context) {
         }
 
         sdk.metrics.observe(owner) { metrics ->
-            if (metrics == null) return@observe
+            // LiveData can replay old data after re-observation: accept only
+            // samples newer than the start of this session and each prior sample.
+            if (metrics == null || !_state.value.isSensing) return@observe
+            val now = SystemClock.elapsedRealtime()
             _state.update { current ->
                 var next = current
                 if (metrics.hasCardio()) {
-                    metrics.cardio.pulseRateList.lastOrNull { it.timestamp > 0 }?.value
-                        ?.let { next = next.copy(pulseBpm = it.roundToInt()) }
-                    metrics.cardio.hrvList.lastOrNull()?.rmssd
-                        ?.let { next = next.copy(hrvRmssdMs = it) }
+                    val pulse = metrics.cardio.pulseRateList.lastOrNull { it.timestamp >= sessionStartUs && it.timestamp > lastPulseTimestamp && it.value.isFinite() && it.value > 0 }
+                    if (pulse != null) {
+                        lastPulseTimestamp = pulse.timestamp
+                        next = next.copy(pulseBpm = pulse.value.roundToInt(), pulseUpdatedAtMs = now, pulseStable = pulse.stable)
+                    }
+                    val hrv = metrics.cardio.hrvList.lastOrNull { it.timestamp >= sessionStartUs && it.timestamp > lastHrvTimestamp && it.rmssd.isFinite() && it.rmssd > 0 }
+                    if (hrv != null) {
+                        lastHrvTimestamp = hrv.timestamp
+                        next = next.copy(hrvRmssdMs = hrv.rmssd, hrvUpdatedAtMs = now, hrvStable = hrv.stable)
+                    }
                 }
-                if (metrics.hasBreathing() && metrics.breathing.rateCount > 0) {
-                    metrics.breathing.rateList.last().value.roundToInt()
-                        .let { next = next.copy(breathingBpm = it) }
-                }
-                if (metrics.hasEda()) {
-                    metrics.eda.traceList.lastOrNull()?.value
-                        ?.let { next = next.copy(eda = it.toDouble()) }
+                if (metrics.hasBreathing()) {
+                    val breathing = metrics.breathing.rateList.lastOrNull { it.timestamp >= sessionStartUs && it.timestamp > lastBreathingTimestamp && it.value.isFinite() && it.value > 0 }
+                    if (breathing != null) {
+                        lastBreathingTimestamp = breathing.timestamp
+                        next = next.copy(breathingBpm = breathing.value.roundToInt(), breathingUpdatedAtMs = now, breathingStable = breathing.stable)
+                    }
                 }
                 if (metrics.hasFace()) {
-                    val expression = metrics.face.expressionList.lastOrNull()
+                    val expression = metrics.face.expressionList.lastOrNull { it.timestamp >= sessionStartUs && it.timestamp > lastExpressionTimestamp }
                     val top = expression?.scoresList
-                        ?.filter { it.confidence > 0f }
+                        ?.filter { it.confidence.isFinite() && it.confidence > 0f && it.confidence <= 100f && it.type.expressionName() != null }
                         ?.maxByOrNull { it.confidence }
-                    if (expression != null && expression.timestamp > lastExpressionTimestamp) {
+                    if (expression != null) {
                         lastExpressionTimestamp = expression.timestamp
-                        top?.type?.expressionName()?.let {
-                            next = next.copy(expression = it, expressionUpdatedAtMs = SystemClock.elapsedRealtime())
-                        }
+                        if (top != null) next = next.copy(
+                            expression = top.type.expressionName(), expressionUpdatedAtMs = now,
+                            expressionConfidence = top.confidence, expressionStable = expression.stable,
+                        )
                     }
                 }
                 next
@@ -126,6 +137,11 @@ class VitalsManager(private val context: Context) {
     suspend fun start(apiKey: String) = sessionLock.withLock {
         _state.value = VitalsState(isBusy = true)
         lastExpressionTimestamp = 0L
+        lastPulseTimestamp = 0L
+        lastBreathingTimestamp = 0L
+        lastHrvTimestamp = 0L
+        // SDK timestamps are Unix epoch microseconds. Allow minor scheduling skew.
+        sessionStartUs = (System.currentTimeMillis() - 2_000L) * 1_000L
         try {
             // The SDK requires cleanup after a failed session before starting again.
             if (sdk.processingStatus.value == ProcessingStatus.ERROR) sdk.stop()

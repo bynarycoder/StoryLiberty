@@ -1,5 +1,7 @@
 package com.bynarycoder.storyliberty.feature
 
+import com.bynarycoder.storyliberty.feature.sensing.domain.SignalQuality
+import com.bynarycoder.storyliberty.feature.sensing.domain.signalQuality
 import com.bynarycoder.storyliberty.feature.reader.domain.isFreshSignal
 import com.bynarycoder.storyliberty.feature.reader.domain.lightTrailFor
 import com.bynarycoder.storyliberty.feature.reader.domain.LanternAppearance
@@ -35,6 +37,13 @@ class LanternAndStoryTest {
         assertEquals("The sea bird's message", lightTrailFor("Happy", "Adventure")?.title)
         assertEquals("The quiet shelf", lightTrailFor("Sad", "Mystery")?.title)
         assertEquals(null, lightTrailFor(null, "Adventure"))
+    }
+    @Test fun signalQualityNeverInventsFreshReadings() {
+        assertEquals(SignalQuality.WAITING, signalQuality(null, false, 1000, 15000))
+        assertEquals(SignalQuality.ESTIMATE, signalQuality(1000, false, 2000, 15000))
+        assertEquals(SignalQuality.SDK_STABLE, signalQuality(1000, true, 2000, 15000))
+        assertEquals(SignalQuality.STALE, signalQuality(1000, true, 16001, 15000))
+        assertEquals(SignalQuality.ESTIMATE, signalQuality(2000, false, 1900, 15000))
     }
     @Test fun storyChoiceBackAndRestart() {
         val story = Story(id = "test", title = "Test", startNode = "start", nodes = listOf(
